@@ -1,20 +1,22 @@
 # LegionTDx20 3.8.1 NextGen
 
-## ExTD v0.3 и ExTD Next v0.4
+## ExTD v0.4 и ExTD Next v0.5
 
-[Классическая карта](ExTD%20v0.3.w3x) · [Зимнее оформление, модели и сборка обеих карт](docs/winter-v02.md)
+[Классическая карта](ExTD%20v0.4.w3x) · [Зимнее оформление, модели и сборка обеих карт](docs/winter-v02.md)
+
+[Короли и шутки](CHANGELOG.md#короли-и-шутки) · [Проверка обеих карт в LAN](docs/next/test.md#голоса-и-сообщения)
 
 [Гринч на десятой волне](CHANGELOG.md#гринч-v02) · [Анимации Гринча](docs/grinch-v02.webp)
 
-### ExTD Next v0.4
+### ExTD Next v0.5
 
-[Карта для LAN-теста](ExTD%20Next%20v0.4.w3x) · [Первый матч и команды](docs/next/test.md) · [Что изменилось](CHANGELOG.md)
+[Карта для LAN-теста](ExTD%20Next%20v0.5.w3x) · [Первый матч и команды](docs/next/test.md) · [Что изменилось](CHANGELOG.md)
 
 [Бойцы](balance/next/index.html) · [Герои](balance/next/heroes/index.html) · [Засыл](balance/next/sends/index.html) · [Подбор моделей](explorer/README.md)
 
 [ТЗ](docs/next/plan.md) · [Сборка Next](tools/next/README.md) · [Недостающие текстуры для второго игрока](docs/next/textures.md)
 
-Next и классическая [ExTD v0.3](ExTD%20v0.3.w3x) ведутся в `main`. Актуальные правила сборки приведены в [AGENTS.md](AGENTS.md). Ниже сохранены записи о предыдущих версиях.
+Next и классическая [ExTD v0.4](ExTD%20v0.4.w3x) ведутся в `main`. Актуальные правила сборки приведены в [AGENTS.md](AGENTS.md). Ниже сохранены записи о предыдущих версиях.
 
 ## DuoFields — текущая планировка 2×2
 

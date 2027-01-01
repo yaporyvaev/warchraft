@@ -1,4 +1,4 @@
-"""Check the winter releases, Next reports and shared wave tuning."""
+"""Check both release histories, including the shared LAN additions."""
 from winter_checks import ICONS, SHEETS, terrain, normalize_wave, check_units
 import json
 import re
@@ -15,6 +15,12 @@ BASES = {
 JASS = r'scripts\war3map.j'
 WINTER = 'Winter\\'
 NEXT_WINTER = '629205d06369a4edbb6e641a9d18b977c5f7cddf1e32593740c0b469ee8d4cac'
+WAVE_SHA = {
+    'ExTD v0.3': 'fcd0df11af6c38ac2b1c0a8786d3db96e94d87ed57fde8fd01176141129a3cd4',
+    'ExTD Next v0.4': '07eb046eb510fde8f2bf16d82d1cf696ee6e75c42cd1dbf33f7a786a08c65c7d',
+}
+PARTY_BASE = {'ExTD v0.4': 'ExTD v0.3', 'ExTD Next v0.5': 'ExTD Next v0.4'}
+VOICE_FILES = [rf'Party\{i}.mp3' for i in (*range(1,21), *range(26,41))]
 
 
 def unpack(path):
@@ -114,14 +120,87 @@ def verify_waves(path, previous):
     assert script.count('call CreateQuestBJ(2,"Волны 4–8"') == 1
     stripped = re.sub(r'(?m)^call CreateQuestBJ\(2,"Волны 4–8".*?\n', '', script)
     pattern = r'(?ms)^function DuoScaleWave takes .*?^endfunction'
-    assert re.sub(pattern, '', stripped) == re.sub(pattern, '', expected)
+    # The same releases also received the upstream LAN wave fixes.
+    def functions(text):
+        return dict(re.findall(r'(?ms)^function (\w+) (.*?)^endfunction',text))
+    before, after = functions(expected), functions(stripped)
+    assert after.keys()-before.keys() == {'EastHasActivePlayer'}
+    assert before.keys() <= after.keys()
+    assert {k for k in before if before[k]!=after[k]} == {
+        'D4X','DuoLaneClear','DuoReward','DuoScaleWave','EDX','EHX','EKX','ENX',
+        'ETX','J5E','NYE','N_E','RYE','RZE','VKX'}
+    assert 'boolean waveSpawning=false' in stripped
+    assert 'if EastHasActivePlayer() then' in after['NYE']
     source = (root/'source/scripts/war3map.j').read_bytes().decode()
     assert re.search(pattern, script)[0].splitlines() == re.search(pattern, source)[0].splitlines()
-    check_catalogs(path, path.stem.startswith('ExTD Next'))
+    # Current catalogs now describe the LAN releases, not these two archives.
+    assert sha256(path.read_bytes()).hexdigest() == WAVE_SHA[path.stem]
     print(path.name, len(new), 'members, verified against', previous.name)
 
 
+def without_party(script):
+    """Keep the original bytes, including whitespace outside the inserted blocks."""
+    kept = []
+    inside = False
+    blocks = 0
+    for line in script.splitlines(keepends=True):
+        if line.strip() == b'// PARTY BEGIN':
+            assert not inside, 'nested party block'
+            inside = True
+        elif line.strip() == b'// PARTY END':
+            assert inside, 'unmatched party end'
+            inside = False
+            blocks += 1
+        elif not inside:
+            kept.append(line)
+    assert blocks and not inside, 'missing or unclosed party block'
+    return b''.join(kept)
+
+
+def check_party(path, previous):
+    """Shared with the classic pre-release check, before catalog regeneration."""
+    assert previous.stem == PARTY_BASE[path.stem]
+    assert sha256(previous.read_bytes()).hexdigest() == WAVE_SHA[previous.stem]
+    assert path.stat().st_size <= 8 * 1024 * 1024
+    old, new = unpack(previous), unpack(path)
+    expected = old.keys() | set(VOICE_FILES)
+    assert new.keys() == expected, new.keys() ^ expected
+    altered = {name for name in old if old[name] != new[name]}
+    assert altered == {JASS, 'war3map.w3i', 'war3map.imp'}, altered
+    for before, after in [(previous.read_bytes()[:512], path.read_bytes()[:512]),
+                          (old['war3map.w3i'], new['war3map.w3i']),
+                          (old[JASS], without_party(new[JASS]))]:
+        assert after == before.replace(previous.stem.encode(), path.stem.encode())
+    script = new[JASS].decode()
+    assert f'call SetMapName("{path.stem}")' in script
+    arrays = set(re.findall(r'(?m)^\w+ array (\w+)', script.split('endglobals')[0]))
+    for fn, body in re.findall(r'(?ms)^function ((?:Fun|FK|FA|FB)\w+) takes (.*?)^endfunction', script):
+        locals_used = set(re.findall(r'\b(?:integer|real|boolean|string|unit|trigger|timer|player|group|sound|texttag)\s+(\w+)', body))
+        assert not arrays & locals_used, (fn, arrays & locals_used)
+
+    before, after = old['war3map.imp'], new['war3map.imp']
+    version, count = struct.unpack_from('<II', before)
+    prefix = struct.pack('<II', version, count + len(VOICE_FILES)) + before[8:]
+    assert after.startswith(prefix) and after.endswith(b'\0')
+    appended = after[len(prefix):-1].split(b'\0')
+    assert sorted(appended) == sorted(b'\r' + n.encode() for n in VOICE_FILES)
+    for n in VOICE_FILES:
+        clip = new[n]
+        assert clip == (root/'source'/n.replace('\\','/')).read_bytes(), n
+        assert len(clip) > 4 and (clip.startswith(b'ID3') or
+                                  (clip[0] == 255 and clip[1] & 0xe6 == 0xe2)), n
+    for west, east in zip(VOICE_FILES[5:20], VOICE_FILES[20:]):
+        assert new[west] != new[east], (west, east)
+    check_scene(new, script, path.stem.startswith('ExTD Next'))
+    print(path.name, len(new), 'members, voices and baseline verified against', previous.name)
+
+
 def verify(path):
+    if path.stem in PARTY_BASE:
+        previous = root/(PARTY_BASE[path.stem]+'.w3x')
+        verify(previous)
+        check_party(path, previous)
+        return check_catalogs(path, path.stem.startswith('ExTD Next'))
     if path.stem == 'ExTD v0.3':
         return verify_waves(path,root/'ExTD v0.2.w3x')
     if path.stem == 'ExTD Next v0.4':
@@ -163,5 +242,5 @@ def verify(path):
 
 
 if __name__ == '__main__':
-    for selected in sys.argv[1:] or [root/'ExTD v0.3.w3x',root/'ExTD Next v0.4.w3x']:
+    for selected in sys.argv[1:] or [root/(name+'.w3x') for name in PARTY_BASE]:
         verify(Path(selected))

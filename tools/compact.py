@@ -1,8 +1,10 @@
 from map import *
 from hashlib import sha256
+import subprocess
+subprocess.run([sys.executable,str(root/"tools/party/sync.py"),"--check"],check=True)
 import struct
 base=root/'ExTD v0.1.w3x'
-target=root/'ExTD v0.3.w3x'
+target=root/'ExTD v0.4.w3x'
 assert sha256(base.read_bytes()).hexdigest()=='218942ab698422f0896c575fc4a17f5f17cec2e2d5a02fafa59a556db28a8e2b'
 from uuid import uuid4
 staging=root/'tools'/('stage-'+uuid4().hex+'.w3x')
@@ -14,7 +16,9 @@ names=read('(listfile)').decode().splitlines()
 winter={'Winter\\'+p.name for p in (root/'source/Winter').iterdir() if p.suffix in ('.blp','.mdx')}
 winter.update({r'ReplaceableTextures\CommandButtons\BTNGrinch.blp',r'ReplaceableTextures\CommandButtonsDisabled\DISBTNGrinch.blp'})
 assert not drop.intersection(n.lower() for n in winter)
-extra=winter-set(names)
+voices={'Party\\'+p.name for p in (root/'source/Party').glob('*.mp3')}
+assert not drop.intersection(n.lower() for n in voices)
+extra=(winter|voices)-set(names)
 names+=sorted(extra)
 expected={}
 items={}

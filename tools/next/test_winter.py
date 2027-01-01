@@ -93,7 +93,10 @@ def test(path):
         NXDeal=lambda u,v,d:hits.append((v,d)))
     for key in ('Ten','Heat','Phase','Cap','Power','BeforeMorph','Fire'):
         env['NX'+key]=defaultdict(lambda:None)
-    for fn in ['NYE','NBE','DuoScaleWave']+(['NXWaveUnit','NXTenStep','NXScorch','NXClearRing','NXClearTen'] if nxt else []):
+    observed=[]
+    env.update(FunMeter=None if nxt else observed, EVENT_UNIT_DAMAGED=1,
+               TriggerRegisterUnitEvent=lambda meter,unit,event:meter.append(unit))
+    for fn in ['FunEnemy','NYE','NBE','DuoScaleWave']+(['NXWaveUnit','NXTenStep','NXScorch','NXClearRing','NXClearTen'] if nxt else []):
         translate(code,fn,env)
     active=set()
     env.update(PLAYER_SLOT_STATE_PLAYING=1, MAP_CONTROL_USER=1,
@@ -123,6 +126,7 @@ def test(path):
     check_scaling(j,raw,bal,weap,env)
     for _ in range(18):env['NYE']()
     assert env['NXIndex']==0 and len(env['XA'])==68
+    assert observed==([] if nxt else env['XA'])
     for lane in lanes:
         line=env['IG'][lane]
         assert len(line)==17 and candidates[lane] is line[4]

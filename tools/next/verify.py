@@ -115,7 +115,7 @@ def pipeline():
 def catalogs(digest):
     for sub in ('','heroes','sends'):
         data=atlas(sub)
-        assert data['sha256']==digest and data['version']=='ExTD Next v0.4'
+        assert data['sha256']==digest and data['version']=='ExTD Next v0.5'
         assert digest in (root/'balance/next'/sub/'index.html').read_text(encoding='utf8')
     prices={raw:int(cost) for raw,cost in re.findall(r"SaveInteger\(NXPrices,-1,'(\w{4})',(\d+)\)",body('NXCatalog'))}
     for obj in atlas('')['units']+atlas('heroes')['units']:
@@ -139,4 +139,4 @@ if __name__=='__main__':
     fighters.verify(src)
     council.verify(src)
     heroes_verify.verify(src)
-    catalogs(sha256(Path(sys.argv[1] if len(sys.argv)>1 else root/'ExTD Next v0.4.w3x').read_bytes()).hexdigest())
+    catalogs(sha256(Path(sys.argv[1] if len(sys.argv)>1 else root/'ExTD Next v0.5.w3x').read_bytes()).hexdigest())
