@@ -63,14 +63,16 @@ const mmp=Buffer.alloc(8+6*16)
 mmp.writeUInt32LE(6,4)
 const colors=[4294902531,0,4280084153,0,4294966273,0,4280336384,0,4287993495,4286496753]
 let pos=info.indexOf('Player 1')-16
-assert.equal(info.readInt32LE(pos-4),6)
-for(let i=0;i<6;i++){
+assert.equal(info.readInt32LE(pos-4),8)
+for(let i=0,slot=0;slot<8;slot++){
  const pid=info.readInt32LE(pos)
  pos=info.indexOf(0,pos+16)+1
  const x=mx(info.readFloatLE(pos)),y=my(info.readFloatLE(pos+4))
+ pos+=16
+ if(pid===3||pid===7)continue
  assert(colors[pid]&&x>=0&&x<256&&y>=0&&y<256)
  ;[2,x,y,colors[pid]].forEach((v,k)=>mmp.writeUInt32LE(v,8+16*i+4*k))
- pos+=16
+ i++
 }
 const zlib=require('node:zlib')
 function png(rgba,n){

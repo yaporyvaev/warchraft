@@ -2,6 +2,8 @@ from map import *
 from hashlib import sha256
 import struct,re,collections
 base=root/'LegionTDx20_Winter_MM.w3x'
+use_previous=not base.exists()
+if use_previous:base=root/'archive/ExTD-pre-lobby/ExTD v0.1.w3x'
 target=root/'ExTD v0.1.w3x'
 if not src.exists():src=root/'base.w3x'
 assert sha256(src.read_bytes()).hexdigest()=='41ee26f59724195d3a6b032023afe18f7805e21d2317355a8d0b31ca033ded11'
@@ -9,7 +11,7 @@ archive(base)
 baseline=read('scripts\\war3map.j').decode('utf8')
 fixed=['war3map.w3e','war3map.wpm','war3map.doo','war3mapMap.blp','war3map.mmp','war3map.w3a','Units\\unitbalance.slk','Units\\unitweapons.slk','Units\\unitdata.slk','Units\\abilitydata.slk','Units\\upgradedata.slk']
 fixed += [n for n in read('(listfile)').decode().splitlines() if '\\loading\\' in n.lower()]
-hashes={n:sha256(read(n)).digest() for n in fixed[5:]}
+hashes={n:sha256(read(n)).digest() for n in (fixed if use_previous else fixed[5:])}
 close()
 archive(target)
 assert read('war3mapMap.blp')==(root/'tools/minimap.blp').read_bytes()==(root/'source/war3mapMap.blp').read_bytes()
@@ -50,18 +52,25 @@ assert info[12:].split(b'\0',1)[0]==b'ExTD v0.1'
 assert 'call SetMapName("ExTD v0.1")' in j
 assert target.read_bytes()[8:18]==b'ExTD v0.1\0'
 p=info.index(b'Player 1')-20
-assert struct.unpack_from('<I',info,p)==(6,)
+assert struct.unpack_from('<I',info,p)==(8,)
+assert struct.unpack_from('<I',target.read_bytes(),22)==(6,)
+assert 'call SetPlayers(8)' in body(j,'config')
 p+=4
-for k in (0,2,4,6,8,9):
+for idx,k in enumerate((0,2,3,4,6,7,8,9)):
  assert struct.unpack_from('<II',info,p)==(k,1 if k<8 else 2)
  p=info.index(0,p+16)+1
  x,y=struct.unpack_from('<ff',info,p)
- assert struct.unpack_from('<III',markers,8+16*(0,2,4,6,8,9).index(k))==(2,int((8192+x)//64),-int((y-10368)//64))
+ assert f'call SetPlayerStartLocation(Player({k}),{idx})' in j
+ assert f'call DefineStartLocation({idx},{int(x)}.,{int(y)}.)' in j
+ assert f'call SetPlayerTeam(Player({k}),{int(k in (4,6,7,9))})' in j
+ control='USER' if k<8 else 'COMPUTER'
+ assert f'call SetPlayerController(Player({k}),MAP_CONTROL_{control})' in j
+ if k not in (3,7):assert struct.unpack_from('<III',markers,8+16*(0,2,4,6,8,9).index(k))==(2,int((8192+x)//64),-int((y-10368)//64))
  p+=16
-assert struct.unpack_from('<III',info,p)==(2,1,0x105)
-assert struct.unpack_from('<I',info,info.index(b'East Legion',p)-4)==(0x250,)
-assert j.count(',MAP_CONTROL_USER)')>=4
-assert body(j,'InitCustomPlayerSlots').count(',MAP_CONTROL_USER)')==4
+assert struct.unpack_from('<III',info,p)==(2,1,0x10d)
+assert struct.unpack_from('<I',info,info.index(b'East Legion',p)-4)==(0x2d0,)
+assert body(j,'InitCustomPlayerSlots').count(',MAP_CONTROL_COMPUTER)')==2
+assert body(j,'InitCustomPlayerSlots').count(',MAP_CONTROL_USER)')==6
 assert re.findall(r'set IsInGameWhenQEXP\[(\d)\]=true',j)==list('0246')
 assert 'local integer c=QX[Now_Level]' in body(j,'NYE')
 assert body(j,'FWE').count('call DuoReward(')==16
@@ -75,15 +84,19 @@ t=read('war3map.w3e')
 t0=(old/'war3map.w3e').read_bytes()
 for y in range(-6144,10240,32):
  assert cells(w,y,-1024,64)==cells(w0,y,-1024,64)
-before_title=(root/'backups/pre-expower/war3map.w3e').read_bytes()
-for off,(a,b) in enumerate(zip(before_title,t,strict=True)):
- if a==b:continue
- vertex,field=divmod(off-85,7)
- row,col=divmod(vertex,129)
- assert field==4 and 105<=row<=116 and 18<=col<=110 and {a,b}=={2,8}
-for r in range(129):
- i=85+(r*129+56)*7
- assert before_title[i:i+119]==t0[i:i+119]
+title_path=root/'backups/pre-expower/war3map.w3e'
+if not title_path.exists():
+ assert use_previous and sha256(t).digest()==hashes['war3map.w3e']
+else:
+ before_title=title_path.read_bytes()
+ for off,(a,b) in enumerate(zip(before_title,t,strict=True)):
+  if a==b:continue
+  vertex,field=divmod(off-85,7)
+  row,col=divmod(vertex,129)
+  assert field==4 and 105<=row<=116 and 18<=col<=110 and {a,b}=={2,8}
+ for r in range(129):
+  i=85+(r*129+56)*7
+  assert before_title[i:i+119]==t0[i:i+119]
 for c in (-4544,4544):
  for y in range(2944,5184,32):
   assert cells(w,y,c-1248,78)==bytes([64])*78
