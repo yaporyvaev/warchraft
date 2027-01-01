@@ -1,4 +1,4 @@
-"""Check both winter releases and the Next v0.3 statistics overlay."""
+"""Check the winter releases, Next reports and shared wave tuning."""
 from winter_checks import ICONS, SHEETS, terrain, normalize_wave, check_units
 import json
 import re
@@ -97,10 +97,35 @@ def verify_reports(path):
     assert all(k.startswith('NX') for k in after.keys()-before.keys())
     assert f'call SetMapName("{path.stem}")'.encode() in new[JASS]
     check_scene(new,new[JASS].decode(),True)
-    check_catalogs(path,True)
+    assert sha256(path.read_bytes()).hexdigest() == "7d4fa046bda1fd324ecfad6847a9afabb71076d20659cd68abde7a4a7637e2cc"
+
+
+def verify_waves(path, previous):
+    verify(previous)
+    old, new = unpack(previous), unpack(path)
+    assert old.keys() == new.keys()
+    assert {k for k in old if old[k]!=new[k]} == {JASS, 'war3map.w3i'}
+    for before, after in [(previous.read_bytes()[:512], path.read_bytes()[:512]),
+                          (old['war3map.w3i'], new['war3map.w3i'])]:
+        assert after == before.replace(previous.stem.encode(),path.stem.encode())
+    script = new[JASS].decode()
+    expected = old[JASS].decode().replace(previous.stem, path.stem)
+    assert f'call SetMapName("{path.stem}")' in script
+    assert script.count('call CreateQuestBJ(2,"Волны 4–8"') == 1
+    stripped = re.sub(r'(?m)^call CreateQuestBJ\(2,"Волны 4–8".*?\n', '', script)
+    pattern = r'(?ms)^function DuoScaleWave takes .*?^endfunction'
+    assert re.sub(pattern, '', stripped) == re.sub(pattern, '', expected)
+    source = (root/'source/scripts/war3map.j').read_bytes().decode()
+    assert re.search(pattern, script)[0].splitlines() == re.search(pattern, source)[0].splitlines()
+    check_catalogs(path, path.stem.startswith('ExTD Next'))
+    print(path.name, len(new), 'members, verified against', previous.name)
 
 
 def verify(path):
+    if path.stem == 'ExTD v0.3':
+        return verify_waves(path,root/'ExTD v0.2.w3x')
+    if path.stem == 'ExTD Next v0.4':
+        return verify_waves(path,root/'ExTD Next v0.3.w3x')
     if path.stem == 'ExTD Next v0.3':
         return verify_reports(path)
     line = path.stem.removesuffix(' v0.2')
@@ -133,10 +158,10 @@ def verify(path):
     if is_next:
         assert digest == NEXT_WINTER
     else:
-        check_catalogs(path,False)
+        assert digest == "d1980d0ff7aa9a717aee85c9eabe1dc19e7e6b0eab2c624b460d6b3632b548f2"
     print(path.name, len(new), 'members, verified against',previous.name, digest)
 
 
 if __name__ == '__main__':
-    for selected in sys.argv[1:] or [root/'ExTD v0.2.w3x',root/'ExTD Next v0.3.w3x']:
+    for selected in sys.argv[1:] or [root/'ExTD v0.3.w3x',root/'ExTD Next v0.4.w3x']:
         verify(Path(selected))

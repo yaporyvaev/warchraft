@@ -6821,7 +6821,7 @@ call CreateTimerDialogBJ(ConstructionTimer,gameNum+"Level "+I2S(Now_Level+1)+" i
 call StartTimerBJ(AutoChempionTimer,false,1.)
 set EX=bj_lastCreatedTimerDialog
 if NF=="" then
-call DisplayTimedTextToForce(bj_FORCE_ALL_PLAYERS,7.,"|cff7edaffExTD v0.2  2x2|r   Совместная оборона   |cffd59affСлучайные бойцы и чемпионы|r")
+call DisplayTimedTextToForce(bj_FORCE_ALL_PLAYERS,7.,"|cff7edaffExTD v0.3  2x2|r   Совместная оборона   |cffd59affСлучайные бойцы и чемпионы|r")
 endif
 call DisplayTimedTextToForce(bj_FORCE_ALL_PLAYERS,7.,"До первой волны |cff7edaff80 сек.|r")
 call PlaySoundBJ_FIX(EQ)
@@ -9441,7 +9441,8 @@ Secondary Mode (can be combined)
 |CFFFF0000-CC|r: Challenge Champions
 |CFFFF0000-AC|r: All Champions
 |CFFFF0000-NC|r: No Champions","ReplaceableTextures\\CommandButtons\\BTNScrollUber.blp")
-call CreateQuestBJ(2,"Credits","ExTD v0.2
+call CreateQuestBJ(2,"Волны 4–8","Бонусы к здоровью и среднему урону обычной атаки крипов в режиме 2×2. За основу взяты характеристики до усиления.|n|n4. Quilbeast    +25% HP, +10% урона|n5. Hawk    +35% HP, +15% урона|n6. Rock Golem    +40% HP, +18% урона|n7. Satyr    +45% HP, +20% урона|n8. Acolyte    +50% HP, +22% урона|n|nНа четвёртой волне прикройте стрелков бойцами с тяжёлой бронёй. Магическая атака особенно эффективна против Quilbeast. Бонусы чемпионов считаются отдельно.","ReplaceableTextures\\CommandButtons\\BTNScrollUber.blp")
+call CreateQuestBJ(2,"Credits","ExTD v0.3
 Based on Legion TD x20 |cffe2222cNextGen|r
 Edited by Excellent, Ozgame Team, G0mez, HappyGhoul, SPK-S, Уборщик, DrTema, SLAVA_DROM
 ---------------","ReplaceableTextures\\CommandButtons\\BTNHydralisk.blp")
@@ -13710,6 +13711,8 @@ endfunction
 // Scale only natural spawns. Spread fractional attack points evenly on both sides.
 function DuoScaleWave takes unit creep,integer wave,integer ordinal returns nothing
 local integer tier=(wave-1)/5
+local integer duoLifePercent
+local integer duoDamagePercent
 local integer base=GetUnitBaseDamage(creep)
 local integer bonus
 local integer delta
@@ -13717,10 +13720,29 @@ local real hp=GetUnitState(creep,UNIT_STATE_MAX_LIFE)
 if tier>6 then
 set tier=6
 endif
-set hp=hp*I2R(150+5*tier)/100.
+if wave==4 then
+set duoLifePercent=125
+set duoDamagePercent=10
+elseif wave==5 then
+set duoLifePercent=135
+set duoDamagePercent=15
+elseif wave==6 then
+set duoLifePercent=140
+set duoDamagePercent=18
+elseif wave==7 then
+set duoLifePercent=145
+set duoDamagePercent=20
+elseif wave==8 then
+set duoLifePercent=150
+set duoDamagePercent=22
+else
+set duoLifePercent=150+5*tier
+set duoDamagePercent=20+5*tier
+endif
+set hp=hp*I2R(duoLifePercent)/100.
 call SetUnitMaxLife(creep,hp)
 call SetUnitState(creep,UNIT_STATE_LIFE,hp)
-set bonus=(2*base+DuoDiceTwice[wave])*(20+5*tier)
+set bonus=(2*base+DuoDiceTwice[wave])*duoDamagePercent
 set delta=((ordinal+1)*bonus+100)/200-(ordinal*bonus+100)/200
 call SetUnitBaseDamage(creep,base+delta)
 endfunction
@@ -31104,7 +31126,7 @@ call SetPlayerAllianceStateAllyBJ(Player(9),Player(6),true)
 call SetPlayerAllianceStateAllyBJ(Player(9),Player(7),true)
 endfunction
 function config takes nothing returns nothing
-call SetMapName("ExTD v0.2")
+call SetMapName("ExTD v0.3")
 call SetMapDescription("Build your warriors to defend your King vs a horde of menacing enemies.
 Edited by Excellent, OZGame Team, G0mez, HappyGhoul, SPK-S, Zemphyrrian420, DrTema, SLAVA_DROM
 Luna")
