@@ -1,5 +1,5 @@
 ID;PWXL;N;E
-B;X7;Y1946;D0
+B;X7;Y1947;D0
 C;X1;Y1;K"unitAbilID"
 C;X2;K"sortAbil"
 C;X3;K"comment(s)"
@@ -5591,4 +5591,7 @@ C;X5;K"Aloc"
 C;X1;Y1946;K"xdum"
 C;X4;K"_"
 C;X5;K"Avul,Aloc"
+C;X1;Y1947;K"HWgr"
+C;X4;K"_"
+C;X5;K"A04Y"
 E

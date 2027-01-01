@@ -231,6 +231,17 @@ ScoreScreenIcon=ReplaceableTextures\CommandButtons\BTNDranai.blp
 Specialart=Objects\Spawnmodels\Human\HumanLargeDeathExplode\HumanLargeDeathExplode.mdl
 Ubertip=,
 
+[HWgr]
+Art=ReplaceableTextures\CommandButtons\BTNGrinch.blp
+Buttonpos=2,2
+Hotkey=L
+Missilespeed=1500,1500
+Name=Гринч
+Propernames=Гринч
+ScoreScreenIcon=ReplaceableTextures\CommandButtons\BTNGrinch.blp
+Specialart=Objects\Spawnmodels\Human\HumanLargeDeathExplode\HumanLargeDeathExplode.mdl
+Ubertip=Похититель подарков. Десятая волна.
+
 [H05J]
 Art=ReplaceableTextures\CommandButtons\BTNSeaTurtleRed.blp
 Buttonpos=2,2

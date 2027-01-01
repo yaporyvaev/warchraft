@@ -1,10 +1,9 @@
 from map import *
 from hashlib import sha256
 import struct
-base=root/'LegionTDx20_Winter_MM.w3x'
-use_previous=not base.exists()
-if use_previous:base=root/'archive/ExTD-pre-lobby/ExTD v0.1.w3x'
-target=root/'ExTD v0.1.w3x'
+base=root/'ExTD v0.1.w3x'
+target=root/'ExTD v0.2.w3x'
+assert sha256(base.read_bytes()).hexdigest()=='218942ab698422f0896c575fc4a17f5f17cec2e2d5a02fafa59a556db28a8e2b'
 from uuid import uuid4
 staging=root/'tools'/('stage-'+uuid4().hex+'.w3x')
 drop=set((root/'tools/exclude.txt').read_text(encoding='utf8').splitlines())
@@ -12,16 +11,20 @@ assert not staging.exists()
 if '--release' in sys.argv:assert not target.exists()
 archive(base)
 names=read('(listfile)').decode().splitlines()
-if not use_previous:names+=(root/'tools/extra.txt').read_text().splitlines()
+winter={'Winter\\'+p.name for p in (root/'source/Winter').iterdir() if p.suffix in ('.blp','.mdx')}
+winter.update({r'ReplaceableTextures\CommandButtons\BTNGrinch.blp',r'ReplaceableTextures\CommandButtonsDisabled\DISBTNGrinch.blp'})
+assert not drop.intersection(n.lower() for n in winter)
+extra=winter-set(names)
+names+=sorted(extra)
 expected={}
 items={}
 for n in names:
  b=read(n)
- if b is None:
+ if b is None and n not in extra:
   assert n.lower()==r'replaceabletextures\selection\selectioncirclemed.blp',n
   continue
  if n.lower() in drop:continue
- p=root/'source'/n
+ p=root/'source'/n.replace('\\','/')
  if n.lower()=='war3map.imp':p=root/'tools/compact.imp'
  if n.lower()=='war3mapmap.blp':p=root/'tools/minimap.blp'
  new=p.read_bytes()
@@ -29,13 +32,13 @@ for n in names:
  items[n]=p
  expected[n]=sha256(new).digest()
 close()
-if not use_previous:assert set(n.lower() for n in names)>=drop
+assert winter<=items.keys()
 with base.open('rb') as original:
  header=original.read(512)
 end=header.index(0,8)
-assert struct.unpack_from('<I',header,end+5)[0]==(4 if use_previous else 8)
+assert struct.unpack_from('<I',header,end+5)[0]==6
 map_name=(root/'source/war3map.w3i').read_bytes()[12:].split(b'\0',1)[0]
-assert map_name==b'ExTD v0.1'
+assert map_name==target.stem.encode()
 header=(header[:8]+map_name+header[end:end+5]+struct.pack('<I',6)).ljust(512,b'\0')
 with staging.open('xb') as temp:temp.write(header)
 check(dll.SFileCreateArchive(str(staging),0x00100000,1024,c.byref(h)))
@@ -55,4 +58,8 @@ with base.open('rb') as a,staging.open('rb') as b:
  assert b.read(4)==b'MPQ\x1a'
 print('Verified',len(expected),'files;',base.stat().st_size,'->',staging.stat().st_size)
 if '--release' in sys.argv:staging.rename(target)
-else:print(staging)
+else:
+ folder=root/'build/classic'
+ folder.mkdir(exist_ok=True,parents=True)
+ staging.replace(folder/target.name)
+ print(folder/target.name)

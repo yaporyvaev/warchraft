@@ -249,7 +249,9 @@ def inject(j):
     # Add a fourth structure behind each row of barracks, with no pathing mask.
     for slot,x in zip(('M10','S10','X98','J10'),(-6524,-2176,2576,6949)):
         place=f"set {slot}=CreateUnit(RSE,'h35D',{x}.,4300.,270.)"
-        once(place, place+f"\ncall CreateUnit(RSE,'{HALL}',{x}.,4840.,270.)")
+        side='West' if x<0 else 'East'
+        canopy=f'call AddSpecialEffect("Winter\\\\{side}Wreaths.mdx",{x}.,4724.)'
+        once(place, place+f"\ncall CreateUnit(RSE,'{HALL}',{x}.,4840.,270.)\n"+canopy)
     key="elseif id_1=='h15A' then"
     once(key,''.join(f"elseif id_1=='{s[0]}' then\nset result_1={s[4]}\n" for s in SENDS)+key)
     key='function PSE takes nothing returns nothing'

@@ -1,23 +1,27 @@
 from map import *
 from hashlib import sha256
 import struct,re,collections
-base=root/'LegionTDx20_Winter_MM.w3x'
-use_previous=not base.exists()
-if use_previous:base=root/'archive/ExTD-pre-lobby/ExTD v0.1.w3x'
-target=root/'ExTD v0.1.w3x'
-if not src.exists():src=root/'base.w3x'
+from winter_checks import SHEETS, terrain, unit_sheet, normalize_wave
+base=root/'ExTD v0.1.w3x'
+target=Path(sys.argv[1]) if len(sys.argv)>1 else root/'ExTD v0.2.w3x'
+if not src.exists():src=root/'BASE.w3x'
 assert sha256(src.read_bytes()).hexdigest()=='41ee26f59724195d3a6b032023afe18f7805e21d2317355a8d0b31ca033ded11'
 archive(base)
 baseline=read('scripts\\war3map.j').decode('utf8')
 fixed=['war3map.w3e','war3map.wpm','war3map.doo','war3mapMap.blp','war3map.mmp','war3map.w3a','Units\\unitbalance.slk','Units\\unitweapons.slk','Units\\unitdata.slk','Units\\abilitydata.slk','Units\\upgradedata.slk']
 fixed += [n for n in read('(listfile)').decode().splitlines() if '\\loading\\' in n.lower()]
-hashes={n:sha256(read(n)).digest() for n in (fixed if use_previous else fixed[5:])}
+sheets={n:read(n) for n in SHEETS}
+original_tiles=read("war3map.w3e")
+fixed=[n for n in fixed if n not in SHEETS and n!="war3map.w3e"]
+hashes={n:sha256(read(n)).digest() for n in fixed}
 close()
 archive(target)
 assert read('war3mapMap.blp')==(root/'tools/minimap.blp').read_bytes()==(root/'source/war3mapMap.blp').read_bytes()
 markers=read('war3map.mmp')
 assert markers==(root/'source/war3map.mmp').read_bytes()
 assert struct.unpack_from('<II',markers)==(0,6) and len(markers)==104
+for n,b in sheets.items():unit_sheet(n,b,read(n))
+terrain(original_tiles,read("war3map.w3e"))
 for n,d in hashes.items():assert sha256(read(n)).digest()==d,n
 j=read('scripts\\war3map.j').decode('utf8')
 def body(script,n):return re.search('(?ms)^function '+n+' takes .*?^endfunction',script)[0]
@@ -35,7 +39,7 @@ for flag in ('pr','cc','ah'):
  assert 'if FA=="'+flag+'" then' in body(j,'IJX')
 for k in ['WV','QX','UV','MX','PX']:
  def definitions(t):return [l for l in t.splitlines() if l.startswith('set '+k+'[')]
- assert definitions(j)==definitions(baseline),k
+ assert definitions(normalize_wave(j))==definitions(baseline),k
 old=root/'tools/pre2v2'
 previous=(old/'war3map.j').read_text(encoding='utf8')
 for n in ('UnitTeleportInArena','K1E','KPE','RefreshWaveOrder'):
@@ -48,9 +52,9 @@ for ext in ('w3i','w3e','wpm','doo'):
  n='war3map.'+ext
  assert read(n)==(root/'source'/n).read_bytes()
 info=read('war3map.w3i')
-assert info[12:].split(b'\0',1)[0]==b'ExTD v0.1'
-assert 'call SetMapName("ExTD v0.1")' in j
-assert target.read_bytes()[8:18]==b'ExTD v0.1\0'
+assert info[12:].split(b'\0',1)[0]==b'ExTD v0.2'
+assert 'call SetMapName("ExTD v0.2")' in j
+assert target.read_bytes()[8:18]==b'ExTD v0.2\0'
 p=info.index(b'Player 1')-20
 assert struct.unpack_from('<I',info,p)==(8,)
 assert struct.unpack_from('<I',target.read_bytes(),22)==(6,)
@@ -85,11 +89,9 @@ t0=(old/'war3map.w3e').read_bytes()
 for y in range(-6144,10240,32):
  assert cells(w,y,-1024,64)==cells(w0,y,-1024,64)
 title_path=root/'backups/pre-expower/war3map.w3e'
-if not title_path.exists():
- assert use_previous and sha256(t).digest()==hashes['war3map.w3e']
-else:
+if title_path.exists():
  before_title=title_path.read_bytes()
- for off,(a,b) in enumerate(zip(before_title,t,strict=True)):
+ for off,(a,b) in enumerate(zip(before_title,original_tiles,strict=True)):
   if a==b:continue
   vertex,field=divmod(off-85,7)
   row,col=divmod(vertex,129)
@@ -154,5 +156,5 @@ for row in imp[8:].split(b'\0')[:-1]:
  assert read(n) is not None,n
 close()
 print('PASS',len(names),'assets;',len(hashes),'unchanged core files; wave, spawn, bonus, orders and ad checks passed')
-print(target.stat().st_size,round(100*(1-target.stat().st_size/base.stat().st_size),2),'% smaller')
+print(target.stat().st_size,round(100*(target.stat().st_size/base.stat().st_size-1),2),'% vs v0.1')
 

@@ -57,7 +57,7 @@ def wave():
     for name in ('unitbalance','unitweapons','unitui','unitdata','unitabilities'):
         t=Table(src/'Units',name)
         base=Table(classic/'Units',name)
-        for key in ('H05I','H05J'):
+        for key in ('H05I','H05J','HWgr'):
             assert t.row(key)==base.row(key)
         for key in ('HXdm','HXsh'):
             assert key in t.rows
@@ -69,7 +69,10 @@ def wave():
     assert cell('unitweapons','HXdm','rangeN1')=='550'
     assert cell('unitabilities','HXsh','abilList')=='_'
     assert cell('unitbalance','HXsh','type')=='sapper'
-    hp=float(cell('unitbalance','H05I','HP'))
+    assert cell('abilitydata','AXdm','DataA1')=='HWgr'
+    for k in ('HWgr','HXdm','HXsh'):
+        assert cell('unitui',k,'file')==r'Winter\Grinch.mdl'
+    hp=float(cell('unitbalance','HWgr','HP'))
     shadow=float(cell('unitbalance','HXsh','HP'))
     factor=float(re.search(r'UNIT_STATE_MAX_LIFE\)\*([\d.]+)',body('NXWaveUnit'))[1])
     assert abs(hp*17-(16*shadow+factor*hp))<.01
@@ -106,7 +109,7 @@ def pipeline():
 def catalogs(digest):
     for sub in ('','heroes','sends'):
         data=atlas(sub)
-        assert data['sha256']==digest and data['version']=='ExTD Next v0.1'
+        assert data['sha256']==digest and data['version']=='ExTD Next v0.2'
         assert digest in (root/'balance/next'/sub/'index.html').read_text(encoding='utf8')
     prices={raw:int(cost) for raw,cost in re.findall(r"SaveInteger\(NXPrices,-1,'(\w{4})',(\d+)\)",body('NXCatalog'))}
     for obj in atlas('')['units']+atlas('heroes')['units']:
@@ -130,4 +133,4 @@ if __name__=='__main__':
     fighters.verify(src)
     council.verify(src)
     heroes_verify.verify(src)
-    catalogs(sha256(Path(sys.argv[1] if len(sys.argv)>1 else root/'ExTD Next v0.1.w3x').read_bytes()).hexdigest())
+    catalogs(sha256(Path(sys.argv[1] if len(sys.argv)>1 else root/'ExTD Next v0.2.w3x').read_bytes()).hexdigest())

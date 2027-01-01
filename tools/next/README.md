@@ -1,6 +1,8 @@
-# Сборка ExTD Next v0.1
+# Сборка ExTD Next v0.2
 
-Запуск из корня репозитория. Сборка использует классическую `ExTD v0.1.w3x` и её `source/`. Правки Next находятся в этой папке. Они применяются к временной копии в `build/next/source/`. Эта копия пересоздаётся при каждом запуске. Редактируйте исходники в `tools/next/`.
+Запуск из корня репозитория. Сборка использует классическую `ExTD v0.2.w3x` и её `source/`. Правки Next находятся в этой папке. Они применяются к временной копии в `build/next/source/`. Эта копия пересоздаётся при каждом запуске. Редактируйте исходники в `tools/next/`.
+
+[Зимнее оформление, сборка классики и проверка обеих карт](../../docs/winter-v02.md). Общие модели поступают из классики. Четыре козырька Военного совета добавляет `council.py`.
 
 ## Требования
 
@@ -14,10 +16,10 @@
 
 ~~~sh
 python3 tools/next/build.py
-python3 tools/next/verify_assets.py "build/next/ExTD Next v0.1.w3x"
+python3 tools/next/verify_assets.py "build/next/ExTD Next v0.2.w3x"
 python3 tools/next/build.py --release
 python3 tools/next/verify.py
-python3 tools/next/verify_assets.py "ExTD Next v0.1.w3x"
+python3 tools/next/verify_assets.py "ExTD Next v0.2.w3x"
 ~~~
 
 В режиме проверки карта остаётся в `build/next/`. Ключ `--release` помещает проверенный файл в корень проекта, а предыдущий отличающийся архив Next сохраняет под прежним именем в `archive/Next-<дата и время>/`. Классическая карта остаётся без изменений. Справочники в `balance/next/` отражают последнюю генерацию Next. После контрольной сборки с новыми параметрами их хеш будет отличаться от лежащего в корне предыдущего релиза, пока не выполнена сборка с `--release`.
@@ -38,4 +40,4 @@ python3 tools/extd-send/scripts/compare.py --next --pack xCP1 xCM1 --budget 560 
 
 - `fighters.py`, `heroes.py`, `council.py` управляют таблицами, текстами и регистрацией. Одноимённые JASS-файлы содержат боевые функции.
 - `core.py` подключает события к исходному сценарию и задаёт формы волны 10. `runtime.j` содержит общие функции, статистику и обработчики босса. `events.j` объединяет модули после их объявления.
-- `verify.py`, `heroes_verify.py`, `test_reports.py` и `verify_assets.py` проверяют сборку. Проверки клиентских механик и интерфейса описаны в [сценариях LAN](../../docs/next/test.md).
+- `verify.py`, `heroes_verify.py`, `test_reports.py`, `test_winter.py` и `verify_assets.py` проверяют сборку. Проверки клиентских механик и интерфейса описаны в [сценариях LAN](../../docs/next/test.md).
