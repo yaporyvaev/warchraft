@@ -16,8 +16,8 @@ import map as mpq
 
 ROOT = mpq.root
 DATA = ROOT / 'explorer/data'
-CLASSIC = ROOT / 'ExTD v0.1.w3x'
-NEXT = 'ExTD Next v0.1.w3x'
+CLASSIC = ROOT / 'ExTD v0.2.w3x'
+NEXT = 'ExTD Next v0.2.w3x'
 ARCHIVES = ('w2.mpq', 'w4.mpq', 'w3.mpq', 'w1.mpq')
 GRAPHICS = ('.blp', '.mdl', '.mdx')
 mpq.dll.SFileHasFile.restype = mpq.c.c_bool
@@ -234,7 +234,10 @@ def audit(target, folder=DATA, verbose=False):
             queue.append(key)
         owners[key].add(owner)
 
-    for location,context,path in sorted(new-prior):
+    # Shared winter models can change geometry or textures without changing JASS paths.
+    winter={ref for ref in new if canonical(ref[2]).startswith('winter\\')}
+    winter.update(ref for ref in new if canonical(ref[2]).endswith('btngrinch.blp'))
+    for location,context,path in sorted((new-prior)|winter):
         add(path,context)
         off=disabled(path)
         if off:

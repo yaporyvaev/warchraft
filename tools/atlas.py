@@ -6,7 +6,7 @@ next_mode='--next' in sys.argv
 src=root/('build/next/source' if next_mode else 'source')
 out=root/('balance/next' if next_mode else 'balance')
 out.mkdir(exist_ok=True)
-mpq=Path(sys.argv[2]) if next_mode and len(sys.argv)>2 else root/('ExTD Next v0.1.w3x' if next_mode else 'ExTD v0.1.w3x')
+mpq=Path(sys.argv[2]) if next_mode and len(sys.argv)>2 else root/('ExTD Next v0.2.w3x' if next_mode else 'ExTD v0.2.w3x')
 archive(mpq)
 diff=[]
 def load(n):
@@ -114,7 +114,7 @@ for u in units:
   m=re.search(field+r':\s*(-?\d+(?:\.\d+)?)',u['tower']['tip'],re.I)
   if m and u['fighter'] and float(m[1])!=u[key]:u['checks'].append(f'{field}: {m[1]} → {u[key]}')
 digest=hashlib.sha256(mpq.read_bytes()).hexdigest()
-template=(root/'tools/atlas.html').read_text(encoding='utf-8-sig').replace('ExTD v0.1',mpq.stem)
+template=(root/'tools/atlas.html').read_text(encoding='utf-8-sig').replace('ExTD v0.2',mpq.stem)
 heroes=[u for u in units if u['path'][0]=='h996']
 units=[u for u in units if u['path'][0]!='h996']
 altar, *heroes=heroes
@@ -161,7 +161,7 @@ guide=['# Герои алтаря '+mpq.stem,'','[Герои](index.html) · [Д
 for u in heroes:
  guide.append(f"| {u['tower']['name'].split(' - [')[0]} | {u['level']} | {u['tower']['id']} → {u['fighter']['id']} | {u['step']} / {u['stepWood']} | {u['gold']} / {u['wood']} | {u['hp']} | {u['dps']} | {', '.join(u['auras'])} |")
 (out/'heroes/README.md').write_text('\n'.join(guide)+'\n',encoding='utf8')
-lines=['# ExTD v0.1 · ориентиры для проектирования бойцов','','[Открыть каталог](index.html) · [Данные](atlas.json) · [Засыл](sends/index.html)','',
+lines=['# ExTD v0.2 · ориентиры для проектирования бойцов','','[Открыть каталог](index.html) · [Данные](atlas.json) · [Засыл](sends/index.html)','',
 'В ReRollNah и BalancedPickRoll выбирается по одной постройке из MB, QB, SB, TB, UB, WB. Для обычного набора используй только числовые tier. Путь path начинается с постройки u00T и продолжается через Upgrade. PXE заменяет WE на YE. Цена берётся у постройки, боевые параметры у YE. Идентификаторы чувствительны к регистру.','',
 '## Базовые постройки','','В таблице медианы по каждому столбцу независимо. В скобках указаны границы центральных 50% наблюдений.','','| Тир | Число | Золото | HP | DPS | HP / 100 зол. | DPS / 100 зол. |','|---|---:|---:|---:|---:|---:|---:|']
 for i in range(1,7):
@@ -182,9 +182,9 @@ lines+=['',"""## Как оценивать нового бойца
 
 [Герои и алтарь](heroes/index.html) вынесены отдельно. Алтарь h996 и Sea Giant h17W перечислены в Builds вне шести пулов. Фермы и дополнительные ветки других строителей вынесены отдельно. Доступность этих объектов в конкретном режиме не подтверждена. Ссылка H0DC в Upgrade не имеет пары WE/YE, не подменять её h0DC. В JSON abilities содержит непосредственно назначенные способности обеих форм. Описания взяты из TXT, числовые поля из SLK. У A11G входящий урон иллюзии указан как 200% по DataC1. Автопроверка подсказок сравнивает только распознанные HP, интервал, дальность и броню.
 
-Для обновления запусти tools/atlas.py из корня проекта через Python из AGENTS.md. Генератор сверяет прочитанные JASS, SLK, TXT с ExTD v0.1.w3x. После изменения версии обнови имя архива. SHA-256 сборки хранится в atlas.json.
+Для обновления запусти tools/atlas.py из корня проекта через Python из AGENTS.md. Генератор сверяет прочитанные JASS, SLK, TXT с ExTD v0.2.w3x. После изменения версии обнови имя архива. SHA-256 сборки хранится в atlas.json.
 """]
-readme='\n'.join(lines).replace('ExTD v0.1',mpq.stem)
+readme='\n'.join(lines).replace('ExTD v0.2',mpq.stem)
 if next_mode:
  readme=readme.replace('запусти tools/atlas.py','запусти tools/next/build.py --release').replace('После изменения версии обнови имя архива.','Данные Next проверяются по временной копии build/next/source.')
 (out/'README.md').write_text(readme,encoding='utf8')

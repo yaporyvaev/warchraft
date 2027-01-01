@@ -22,40 +22,41 @@ def wave_objects(units):
         elif name=='unitabilities':
             shade.update(abilList='_')
             demon.update(abilList='A04Y,AXdm')
-        slk.assign('HXsh','H05I',**shade)
-        slk.assign('HXdm','H05I',**demon)
+        slk.assign('HXsh','HWgr',**shade)
+        slk.assign('HXdm','HWgr',**demon)
         slk.commit()
     slk=Table(units,'abilitydata')
     slk.assign('AXdm','AEme',hero=0,reqLevel=1,checkDep=0,Cast1=0.,Cost1=0,Cool1=0.,
-               Dur1=.15,HeroDur1=3600.,DataA1='H05I',DataE1=0.,UnitID1='HXdm')
+               Dur1=.15,HeroDur1=3600.,DataA1='HWgr',DataE1=0.,UnitID1='HXdm')
     slk.commit()
     p=units/'CampaignUnitStrings.txt'
-    write(p,p.read_text(encoding='utf8').rstrip()+r"""
+    base=p.read_text(encoding='utf8').replace('Похититель подарков. Десятая волна.', 'Босс десятой волны. Ниже 50% здоровья бросает подарки с дальности 550 и обжигает врагов в радиусе 300 на 45 урона каждую секунду.')
+    write(p,base.rstrip()+r"""
 
 [HXsh]
-Name=Тень Иллидана
-Propernames=Тень Иллидана
-Art=ReplaceableTextures\CommandButtons\BTNHeroDemonHunter.blp
-Ubertip=Ослабленная тень. Не превращается в демона.
+Name=Тень Гринча
+Propernames=Тень Гринча
+Art=ReplaceableTextures\CommandButtons\BTNGrinch.blp
+Ubertip=Ослабленная тень. Не меняет форму.
 
 [HXdm]
-Name=Иллидан
-Propernames=Иллидан
-Art=ReplaceableTextures\CommandButtons\BTNMetamorphosis.blp
+Name=Гринч
+Propernames=Гринч
+Art=ReplaceableTextures\CommandButtons\BTNGrinch.blp
 Animprops=alternate
-Missileart=Abilities\Weapons\DemonHunterMissile\DemonHunterMissile.mdl
+Missileart=Winter\Parcel.mdl
 Missilespeed=1500
 MissileHoming=1
-Ubertip=Демон. Дальняя атака и 45 урона заклинанием каждую секунду в радиусе 300.
+Ubertip=Гринч в ярости. Дальняя атака подарками и 45 урона заклинанием каждую секунду в радиусе 300.
 """)
     p=units/'CampaignAbilityStrings.txt'
     write(p,p.read_text(encoding='utf8').rstrip()+r"""
 
 [AXdm]
-Name=Метаморфоза Иллидана
-Art=ReplaceableTextures\CommandButtons\BTNMetamorphosis.blp
-Tip=Метаморфоза
-Ubertip=При здоровье ниже 50% Иллидан переходит на дальнюю атаку до конца боя. Жар наносит 45 урона каждую секунду в радиусе 300.
+Name=Ярость Гринча
+Art=ReplaceableTextures\CommandButtons\BTNGrinch.blp
+Tip=Ярость Гринча
+Ubertip=При здоровье ниже 50% Гринч переходит на дальнюю атаку до конца боя. Жар наносит 45 урона каждую секунду в радиусе 300.
 """)
 
 def catalog(units,j):
@@ -108,7 +109,7 @@ def patch(j,units):
     j=j.replace('\nendglobals\n','\n'+state.split('\nglobals\n')[1]+'endglobals\n',1)
     j=j.replace('function F1E takes ',functions+'\nfunction F1E takes ',1)
     j=j.replace('function main takes ',catalog(units,j)+events+'\nfunction main takes ',1)
-    j=j.replace('ExTD v0.1','ExTD Next v0.1')
+    j=j.replace('ExTD v0.2','ExTD Next v0.2')
     edit('main','set HASH = InitHashtable()', '''if GetPlayerSlotState(Player(3))==PLAYER_SLOT_STATE_PLAYING or GetPlayerSlotState(Player(7))==PLAYER_SLOT_STATE_PLAYING then
 call TimerStart(CreateTimer(),.5,false,function NXSeats)
 return
@@ -187,6 +188,6 @@ def apply(src):
     p=src/'scripts/war3map.j'
     write(p,patch(p.read_text(encoding='utf8'),units))
     p=src/'war3map.w3i'
-    data=p.read_bytes().replace(b'ExTD v0.1',b'ExTD Next v0.1')
+    data=p.read_bytes().replace(b'ExTD v0.2',b'ExTD Next v0.2')
     data=data.replace(b'NEED GAME.DLL 8mb+', '2×2. До старта освободите оба третьих места в командах.'.encode())
     p.write_bytes(data)

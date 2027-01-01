@@ -7,8 +7,8 @@ here = Path(__file__).resolve().parent
 sys.path.insert(0,str(here.parent))
 from map import archive, close, read, root, dll, check, c, h
 
-name = 'ExTD Next v0.1'
-classic = root/'ExTD v0.1.w3x'
+name = 'ExTD Next v0.2'
+classic = root/'ExTD v0.2.w3x'
 target = root/(name+'.w3x')
 build = root/'build/next'
 src = build/'source'
@@ -89,6 +89,7 @@ def run():
         importlib.import_module(module).apply(src)
     compile_jass()
     subprocess.run([sys.executable,str(here/"test_reports.py"),str(src/"scripts/war3map.j")],check=True,cwd=root)
+    subprocess.run([sys.executable,str(here/'test_winter.py')],check=True,cwd=root)
     with tempfile.TemporaryDirectory(dir=build) as temp:
         path=Path(temp)/target.name
         pack(paths,path)

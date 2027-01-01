@@ -505,7 +505,7 @@ endif
 elseif NXTime>NXHeat[laneNx]+1. then
 set NXPhase[laneNx]=0
 endif
-elseif NXTime>=NXHeat[laneNx] then
+elseif NXPhase[laneNx]==2 and NXTime>=NXHeat[laneNx] then
 set NXHeat[laneNx]=NXTime+1.
 call NXScorch(bossNx,laneNx)
 endif
