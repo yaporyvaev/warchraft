@@ -375,3 +375,4 @@ yoggsaron.mdx
 yoggsarontexture.blp
 zeus.mdx
 zeusmissile.mdx
+war3mapimported\king_portrait.mdx
