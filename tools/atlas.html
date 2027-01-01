@@ -1,0 +1,65 @@
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>ExTD v0.1 · Баланс</title>
+<style>
+body{margin:3%;background:#101b28;color:#e3edf6;font:15px/1.5 system-ui}h1,b,summary{color:#74dfcf}input,select,button{background:#20364c;color:white;border:1px solid #416079;padding:9px;border-radius:6px;margin:3px}button,tr,summary{cursor:pointer}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:9px;text-align:right;white-space:nowrap;border-bottom:1px solid #293e53}td:first-child,th:first-child{text-align:left}th{position:sticky;top:0;background:#20364c;color:#8ce4db}tr:hover,button:hover{background:#34516b}small{color:#aac0d5}dialog{background:#162739;color:white;width:min(760px,88%);border:1px solid #416079;border-radius:14px}dialog::backdrop{background:#06101ac9}pre{white-space:pre-wrap;overflow-wrap:anywhere}i{color:#ffc476}details{margin:8px 0}
+</style>
+<h1>ExTD v0.1　/　Баланс бойцов</h1>
+<p>Выберите строку для просмотра ветки, способностей и аналогов. Нажмите на заголовок для сортировки.</p>
+<input id=q placeholder="Имя, ID, эффект, тип атаки" size=30 oninput="draw()">
+<select id=tier onchange="draw()"><option value="pool">Шесть пулов</option><option value="">Все объекты</option></select>
+<select id=stage onchange="draw()"><option value="">Все ступени</option><option value="1">Базовые</option><option value="2">Улучшения</option></select>
+<label><input type=checkbox id=warn onchange="draw()">Расхождения</label>　<b id=count></b>
+<p><small>Цена указана за весь путь. DPS учитывает только обычную атаку до брони и способностей. Показатели на 100 золота не учитывают дерево. Значок ◆ отмечает расхождения с подсказкой.</small></p>
+<div style="overflow:auto;max-height:68vh"><table><thead id=head></thead><tbody id=rows></tbody></table></div>
+<script>
+const data=/*DATA*/, U=data.units,A=data.abilities,$=id=>document.getElementById(id),esc=v=>String(v??'—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const hero=!!data.altar
+const nav=document.createElement('p')
+nav.innerHTML=hero?'<a style="color:#74dfcf" href="../index.html">← Бойцы</a>　<button onclick="show(-1)">Алтарь · '+data.altar.gold+' зол.</button>':'<a style="color:#74dfcf" href="heroes/index.html">Герои алтаря →</a>'
+nav.innerHTML+='　<a style="color:#74dfcf" href="'+(hero?'../':'')+'sends/index.html">Засыл →</a>'
+document.querySelector('h1').after(nav)
+if(hero){
+ $('tier').hidden=true
+ $('tier').value=''
+ $('stage').innerHTML='<option value="">Все уровни</option>'+[1,2,3].map(n=>'<option value="'+n+'">Уровень '+n+'</option>').join('')
+ document.querySelector('p small').textContent='Золото и дерево включают алтарь. DPS рассчитан без аур и способностей. ◆ отмечает расхождения, в том числе по points.'
+ Object.assign(data.altar,{i:-1,name:'Алтарь героев',level:0})
+}
+const by=Object.fromEntries(U.map(u=>[u.tower.id,u]))
+const cols=hero?{name:'Герой',level:'Уровень',aura:'Аура в бою',gold:'Золото',wood:'Дерево',step:'Шаг (зол.)',points:'points',hp:'HP',armor:'Броня',defense:'Защита',attack:'Атака',distance:'Дальность',interval:'Интервал',dps:'DPS'}:{name:'Боец / объект',tier:'Тир',level:'Ступень',gold:'Золото',wood:'Дерево',step:'Шаг ₽'.replace(' ₽',' (зол.)'),hp:'HP',armor:'Броня',defense:'Защита',attack:'Атака',distance:'Дальность',interval:'Интервал',dps:'DPS',hp100:'HP / 100',dps100:'DPS / 100'}
+if(hero)by[data.altar.tower.id]=data.altar
+for(let t of new Set(U.map(u=>u.tier)))$('tier').add(new Option(typeof t==='number'?'Тир '+t:t,t))
+for(let [i,u] of U.entries()){
+ u.i=i;u.name=u.tower.name;if(hero){u.aura=u.auras.map(k=>A[k].name.split(' [')[0]).join(', ');u.name=u.name.split(' - [')[0]}else u.level=u.path.length
+ u.search=[u.name,u.path,u.builders,u.attack,u.defense,u.weapon,u.tower.tip,u.fighter?.id,u.fighter?.name,...[...u.tower.abilities,...(u.fighter?.abilities||[])].map(k=>[k,A[k].name,A[k].tip])].join(' ').toLowerCase()
+}
+let key='',dir=1
+function sortBy(k){dir=k===key?-dir:1;key=k;draw()}
+function draw(){
+ let t=$('tier').value,s=$('stage').value
+ let list=U.filter(u=>(!t||(t==='pool'?typeof u.tier==='number':u.tier==t))&&(!s||(hero?u.level==s:s==1?u.level===1:u.level>1))&&(!$('warn').checked||u.checks.length)&&u.search.includes($('q').value.trim().toLowerCase()))
+ if(key)list.sort((a,b)=>dir*(typeof a[key]==='number'&&typeof b[key]==='number'?a[key]-b[key]:String(a[key]).localeCompare(String(b[key]))))
+ $('count').textContent=list.length+' из '+U.length
+ $('head').innerHTML='<tr>'+Object.entries(cols).map(([k,v])=>'<th onclick="sortBy(\''+k+'\')">'+v+(key===k?(dir>0?' ↑':' ↓'):'')+'</th>').join('')+'</tr>'
+ $('rows').innerHTML=list.map(u=>'<tr onclick="show('+u.i+')">'+Object.keys(cols).map(k=>'<td>'+esc(u[k])+(k==='name'?' <small>'+u.tower.id+'</small>'+(u.checks.length?' <i>◆</i>':''):'')+'</td>').join('')+'</tr>').join('')
+}
+function link(u){return '<button onclick="show('+u.i+')">'+esc(u.name)+(hero&&u.level?' '+u.level:'')+' · '+u.gold+'</button>'}
+function details(label,v){return '<details><summary>'+esc(label)+'</summary><pre>'+esc(JSON.stringify(v,null,2))+'</pre></details>'}
+function show(i){
+ let u=i===-1?data.altar:U[i],f=u.fighter,p=hero&&u.level===1?null:by[u.path.at(-2)]
+ let near=U.filter(v=>v!==u&&v.tier===u.tier&&v.level===u.level&&(v.distance<=200)===(u.distance<=200)).sort((a,b)=>Math.abs(a.gold-u.gold)-Math.abs(b.gold-u.gold)).slice(0,5)
+ let txt='<h2>'+esc(u.name)+' · '+u.tower.id+' → '+(f?.id||'—')+'</h2>'+u.path.map(k=>link(by[k])).join(' → ')+'<p>Далее '+(U.filter(v=>v.path.at(-2)===u.tower.id).map(link).join('')||'—')+'</p>Строители · '+esc(u.builders.join(', '))+'　Требования · '+esc(u.requires)
+ txt+='<p>Золото / дерево за шаг <b>'+u.step+' / '+u.stepWood+'</b>　Всего <b>'+u.gold+' / '+u.wood+'</b></p>'
+ if(hero&&u.level)txt+='<p>Без алтаря <b>'+u.heroGold+' / '+u.heroWood+'</b>　Клавиша '+esc(u.hotkey)+'　Ячейка '+esc(u.slot)+'</p>'+u.auras.map(k=>'<p><b>'+esc(A[k].name)+'</b> · радиус '+esc(A[k].slk.Area1)+'</p>').join('')
+ if(f)txt+='<p>'+esc(f.name)+' · '+u.hp+' HP · '+u.defense+' ('+u.armor+') · мана '+(f.stats.mana0||0)+' / '+(f.stats.manaN||0)+' · скорость '+f.stats.spd+'</p>'+u.attack+' · '+u.low+'–'+u.high+' каждые '+u.interval+' с · дальность '+u.distance+' · <b>'+u.dps+' DPS</b>'+(p?'<p>Изменение за шаг · HP '+(u.hp-p.hp)+' · DPS '+(u.dps-p.dps).toFixed(2)+'</p>':'')
+ txt+='<p><i>'+esc(u.checks.join(' · '))+'</i></p>'
+ if(near.length)txt+='<p>Ближайшие по золоту на той же ступени с дальностью из той же группы (до 200 или выше)</p>'+near.map(link).join('')
+ for(let o of [f,u.tower].filter(Boolean)){
+ txt+='<h3>'+(o===f?'Боевая форма':'Постройка')+'</h3><pre>'+esc(o.tip)+'</pre>'
+ for(let k of o.abilities){let a=A[k];txt+='<b>'+esc(a.name)+' · '+k+(o.auto===k?' · авто':'')+'</b><pre>'+esc(a.tip)+'</pre>'+details('Параметры и функции JASS',a)}
+ txt+=details('Данные объекта',o)}
+ $('card').innerHTML=txt
+ $('popup').showModal();$('popup').scrollTop=0
+}
+draw()
+</script>
+<dialog id=popup><button style="float:right;position:sticky;top:0" onclick="this.parentNode.close()">Закрыть ×</button><div id=card></div></dialog></html>

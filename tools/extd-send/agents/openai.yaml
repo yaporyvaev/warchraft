@@ -1,0 +1,4 @@
+interface:
+  display_name: "ExTD · Засыл"
+  short_description: "Юниты засыла, стоимость, доход и давление на волну"
+  default_prompt: "Используй $extd-send для проектирования юнита засыла в ExTD и оценки его экономики."

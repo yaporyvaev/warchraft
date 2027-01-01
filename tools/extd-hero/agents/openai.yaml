@@ -1,0 +1,4 @@
+interface:
+  display_name: "ExTD · Герои алтаря"
+  short_description: "Создание героев ExTD и расчёт силы аур по уровням"
+  default_prompt: "Используй $extd-hero для проектирования героя алтаря ExTD и сравнения его уровней."

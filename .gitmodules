@@ -1,0 +1,12 @@
+[submodule "w3data"]
+	path = tools/w3data
+	url = https://github.com/sumneko/w3x2lni.git
+	ignore = dirty
+[submodule "w3formats"]
+	path = tools/w3formats
+	url = https://github.com/inwc3/wc3libs.git
+	ignore = dirty
+[submodule "war3net"]
+	path = tools/war3net
+	url = https://github.com/Drake53/War3Net.git
+	ignore = dirty

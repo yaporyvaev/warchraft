@@ -1,0 +1,9 @@
+/archive/
+/backups/
+__pycache__/
+*.pyc
+/tools/**/*.w3x
+/tools/latest.log
+.env
+.env.*
+Thumbs.db

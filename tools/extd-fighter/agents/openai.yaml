@@ -1,0 +1,4 @@
+interface:
+  display_name: "ExTD · Бойцы и улучшения"
+  short_description: "Создание и балансировка бойцов ExTD"
+  default_prompt: "Используй $extd-fighter для создания бойца или улучшения в ExTD с проверкой баланса."

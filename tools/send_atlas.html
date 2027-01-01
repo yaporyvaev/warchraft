@@ -1,0 +1,52 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ExTD · Засыл</title>
+<style>/*STYLE*/
+a{color:#74dfcf}input[type=number]{width:75px}header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header h1{margin-right:auto}td:first-child{color:#99eddf}#total{background:#20364c;padding:12px}button:disabled{opacity:.5}#cart{margin-top:8px}</style>
+<header><h1>ExTD　/　Засыл</h1><a href="../index.html">Бойцы</a><a href="../heroes/index.html">Герои</a><a href="README.md">Правила казарм</a></header>
+<input id=q placeholder="Имя, ID или способность" oninput="draw()">
+<select id=status onchange="draw()"><option>Засыл</option><option>Без запаса</option><option>Вне продажи</option><option value="">Все записи</option></select>
+<select id=shop onchange="draw()"><option value="">Все казармы</option></select>
+<label><input type=checkbox id=warn onchange="draw()"> Требуют проверки</label>　<b id=count></b>
+<p><small>Нажмите на юнита для просмотра параметров, на заголовок для сортировки. ◆ отмечает расхождение или отсутствие AA63. Уровень участвует в расчёте награды за убийство.</small></p>
+<div style="overflow:auto;max-height:49vh"><table><thead id=head></thead><tbody id=rows></tbody></table></div>
+<h2>Состав засыла</h2>
+<label>Дерево <input id=budget type=number min=0 step=10 value=1500 oninput="sum()"></label>
+<label>Будущие выплаты <input id=pay type=number min=0 value=3 oninput="sum()"></label>
+<button onclick="cart.clear();sum()">Очистить</button>
+<div id=cart></div><p id=total></p>
+<small>Оценка на один запас. Доступность казарм проверяйте отдельно. Золото рассчитано при начислении дохода за каждую покупку. Суммарный DPS не учитывает ауры, броню, время до цели и способности.</small>
+<dialog id=popup><button style="float:right;position:sticky;top:0" onclick="$('popup').close()">Закрыть ×</button><div id=card></div></dialog>
+<script>
+const data=/*DATA*/,U=data.units,A=data.abilities,$=id=>document.getElementById(id),cart=new Map()
+const esc=x=>String(x??'—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const cols={name:'Юнит',tier:'Казарма',wood:'Дерево',income:'Доход',income100:'Доход / 100',stock:'Запас',regen:'Пополнение, с',level:'Уровень',hp:'HP',armor:'Броня',defense:'Защита',attack:'Атака',distance:'Дальность',dps:'DPS',hp100:'HP / 100',dps100:'DPS / 100'}
+for(let [k,v] of Object.entries(data.shops))$('shop').add(new Option(k+' · '+v,k))
+for(let [i,u] of U.entries()){u.i=i;u.search=[u.name,u.id,u.attack,u.defense,u.unit.tip,...u.unit.abilities.map(k=>[k,A[k].name,A[k].tip])].join(' ').toLowerCase()}
+let key='',dir=1
+function order(k){dir=k===key?-dir:1;key=k;draw()}
+function draw(){
+ let list=U.filter(u=>(!$('status').value||u.status===$('status').value)&&(!$('shop').value||u.sellers.includes($('shop').value))&&(!$('warn').checked||u.checks.length)&&u.search.includes($('q').value.trim().toLowerCase()))
+ if(key)list.sort((a,b)=>dir*String(a[key]).localeCompare(String(b[key]),'ru',{numeric:true}))
+ if(key&&typeof list[0]?.[key]==='number')list.sort((a,b)=>dir*(a[key]-b[key]))
+ $('count').textContent=list.length+' из '+U.length
+ $('head').innerHTML='<tr>'+Object.entries(cols).map(([k,v])=>'<th onclick="order(\''+k+'\')">'+v+(k===key?(dir>0?' ↑':' ↓'):'')+'</th>').join('')+'<th>Состав</th></tr>'
+ $('rows').innerHTML=list.map(u=>'<tr>'+Object.keys(cols).map(k=>'<td onclick="show('+u.i+')">'+esc(u[k])+(k==='name'?' <small>'+u.id+'</small>'+(u.checks.length?' <i>◆</i>':''):'')+'</td>').join('')+'<td>'+(u.status==='Засыл'?'<button onclick="add('+u.i+',1)">＋</button>':'—')+'</td></tr>').join('')
+}
+function add(i,n){const v=Math.min(U[i].stock,(cart.get(i)||0)+n);if(v>0)cart.set(i,v);else cart.delete(i);sum()}
+function sum(){
+ let wood=0,inc=0,hp=0,dps=0,gold=0,html='',shops={}
+ for(let [i,n] of cart){
+  let u=U[i];wood+=u.wood*n;inc+=u.income*n;hp+=u.hp*n;dps+=u.dps*n;gold+=u.gold*n
+  shops[u.tier]=(shops[u.tier]||u.sellers).filter(k=>u.sellers.includes(k))
+  html+='<button onclick="add('+i+',-1)">− '+esc(u.name)+' × '+n+' / '+u.stock+'</button>'
+ }
+ $('cart').innerHTML=html
+ let left=Math.floor(Math.max(0,+$('budget').value))-wood
+ $('total').innerHTML='Дерево <b>'+wood+'</b> · '+(left<0?'<i>не хватает '+(-left)+'</i>':'остаток '+left)+' · доход <b>+'+inc+'</b> · золото за выплаты <b>'+inc*Math.floor(Math.max(0,+$('pay').value))+'</b> · HP '+hp+' · DPS '+dps.toFixed(2)+(gold?' · цена в золоте '+gold:'')+(Object.values(shops).some(v=>!v.length)?' <i>Нет общей версии казармы этого тира.</i>':'')
+}
+function show(i){
+ let u=U[i]
+ $('card').innerHTML='<h2>'+esc(u.name)+' · '+u.id+'</h2>'+esc(u.status)+' · '+(u.sellers.map(k=>k+' '+data.shops[k]).join(', ')||'Нет в списках продажи')+'<p>Требования '+esc(u.requires)+' · клавиша '+esc(u.hotkey)+' · позиция '+esc(u.slot)+'</p><p>Дерево '+u.wood+' · золото '+u.gold+' · доход '+u.income+' · счётчик дерева '+u.shown+' · NH +'+u.nh+'</p><p>Урон '+u.low+'–'+u.high+' каждые '+u.interval+' с · скорость движения '+esc(u.unit.stats.spd)+' · мана '+(u.unit.stats.mana0||0)+' / '+(u.unit.stats.manaN||0)+'</p><i>'+esc(u.checks.join(' · '))+'</i><pre>'+esc(u.unit.tip)+'</pre>'+u.unit.abilities.map(k=>'<b>'+esc(A[k].name)+' · '+k+'</b><pre>'+esc(A[k].tip)+'</pre><details><summary>SLK и JASS</summary><pre>'+esc(JSON.stringify(A[k],null,2))+'</pre></details>').join('')+'<details><summary>Исходные параметры</summary><pre>'+esc(JSON.stringify(u.unit,null,2))+'</pre></details>'
+ $('popup').showModal();$('popup').scrollTop=0
+}
+draw();sum()
+</script></html>
