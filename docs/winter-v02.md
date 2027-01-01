@@ -42,11 +42,11 @@ python3 tools/verify_compact.py "build/classic/ExTD v0.2.w3x"
 python3 tools/verify_compact.py
 python3 tools/atlas.py
 python3 tools/next/build.py
-python3 tools/next/verify_assets.py "build/next/ExTD Next v0.2.w3x"
+python3 tools/next/verify_assets.py "build/next/ExTD Next v0.3.w3x"
 python3 tools/next/build.py --release
 python3 tools/next/verify.py
 python3 tools/next/test_winter.py
-python3 tools/next/verify_assets.py "ExTD Next v0.2.w3x"
+python3 tools/next/verify_assets.py "ExTD Next v0.3.w3x"
 python3 tools/verify_kingdoms.py
 ~~~
 

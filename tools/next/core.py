@@ -104,18 +104,29 @@ def patch(j,units):
         assert body.count(old)==1,(fn,old)
         j=j[:start]+body.replace(old,new)+j[end:]
     runtime=(folder/'runtime.j').read_text(encoding='utf8')
+    runtime=runtime.replace('// Insert reports.j here.',(folder/'reports.j').read_text(encoding='utf8'))
     events=(folder/'events.j').read_text(encoding='utf8')
     state,functions=runtime.split('endglobals\n')
     j=j.replace('\nendglobals\n','\n'+state.split('\nglobals\n')[1]+'endglobals\n',1)
     j=j.replace('function F1E takes ',functions+'\nfunction F1E takes ',1)
     j=j.replace('function main takes ',catalog(units,j)+events+'\nfunction main takes ',1)
-    j=j.replace('ExTD v0.2','ExTD Next v0.2')
+    j=j.replace('ExTD v0.2','ExTD Next v0.3')
     edit('main','set HASH = InitHashtable()', '''if GetPlayerSlotState(Player(3))==PLAYER_SLOT_STATE_PLAYING or GetPlayerSlotState(Player(7))==PLAYER_SLOT_STATE_PLAYING then
 call TimerStart(CreateTimer(),.5,false,function NXSeats)
 return
 endif
 set HASH = InitHashtable()''')
     edit('main','call AnarchiDispelRing(RKing,900, 24)','call AnarchiDispelRing(RKing,900, 24)\ncall NXBoot()')
+    # During preparation B4X1 no longer replaces the old king tags each tick.
+    # Drop their handles immediately so a recycled tag cannot be destroyed again.
+    for tag in ('TableUnitCount[startIndex]', 'DB[bj_forLoopAIndex]'):
+        edit('B5X',f'call DestroyTextTag({tag})',
+             f'if {tag}!=null then\ncall DestroyTextTag({tag})\nset {tag}=null\nendif')
+    edit('B5X','call B4X1()','''if NXBoard then
+call ExecuteFunc("NXBoardTick")
+else
+call B4X1()
+endif''')
     edit('F1E','set RX=true','set RX=true\ncall ExecuteFunc("NXRoundStart")')
     # The final sequence reuses fighters. Start tracking before its first PXE only.
     edit('J_E','call TriggerExecute(UU)','call ExecuteFunc("NXRoundStart")\ncall TriggerExecute(UU)')
@@ -188,6 +199,6 @@ def apply(src):
     p=src/'scripts/war3map.j'
     write(p,patch(p.read_text(encoding='utf8'),units))
     p=src/'war3map.w3i'
-    data=p.read_bytes().replace(b'ExTD v0.2',b'ExTD Next v0.2')
+    data=p.read_bytes().replace(b'ExTD v0.2',b'ExTD Next v0.3')
     data=data.replace(b'NEED GAME.DLL 8mb+', '2×2. До старта освободите оба третьих места в командах.'.encode())
     p.write_bytes(data)

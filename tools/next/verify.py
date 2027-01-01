@@ -88,6 +88,12 @@ def pipeline():
         assert body(fn).count('call NXTrack(GetEnumUnit())')==1
         assert body(fn).count('set NXLumber[')==1
     assert 'NXSummary(recipient)' in body('ExRoundReport')
+    assert 'if NXBoard then\ncall ExecuteFunc("NXBoardTick")\nelse\ncall B4X1()' in body('B5X')
+    assert 'set TableUnitCount[startIndex]=null' in body('B5X')
+    assert 'call NXCloseBoard()' in body('NXRoundStart')
+    assert 'set NXBoard=NXWave>0 and not AE' in body('NXRoundEnd')
+    assert 'EVENT_PLAYER_UNIT_DESELECTED' in body('NXBoot') and 'function NXUnpick' in body('NXBoot')
+    assert 'call NXCard(pidNx,GetTriggerUnit())' in body('NXPick')
     assert 'set waveNx=31' in body('NXForecast')
     assert len(re.findall(r'set NXPreview\[\d+\]=',j))==35
     for prefix in ('NHx','NFx','NCx'):
@@ -109,7 +115,7 @@ def pipeline():
 def catalogs(digest):
     for sub in ('','heroes','sends'):
         data=atlas(sub)
-        assert data['sha256']==digest and data['version']=='ExTD Next v0.2'
+        assert data['sha256']==digest and data['version']=='ExTD Next v0.3'
         assert digest in (root/'balance/next'/sub/'index.html').read_text(encoding='utf8')
     prices={raw:int(cost) for raw,cost in re.findall(r"SaveInteger\(NXPrices,-1,'(\w{4})',(\d+)\)",body('NXCatalog'))}
     for obj in atlas('')['units']+atlas('heroes')['units']:
@@ -133,4 +139,4 @@ if __name__=='__main__':
     fighters.verify(src)
     council.verify(src)
     heroes_verify.verify(src)
-    catalogs(sha256(Path(sys.argv[1] if len(sys.argv)>1 else root/'ExTD Next v0.2.w3x').read_bytes()).hexdigest())
+    catalogs(sha256(Path(sys.argv[1] if len(sys.argv)>1 else root/'ExTD Next v0.3.w3x').read_bytes()).hexdigest())

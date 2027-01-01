@@ -49,7 +49,7 @@ def translate(script, name, env):
         elif not line.startswith('return'):
             raise ValueError(f'Unsupported JASS in {name}: {raw}')
         # These divisions operate on integer operands in the page and team indices.
-        line = line.replace('pidNx/4', 'pidNx//4').replace('(sizeNx+4)/5', '(sizeNx+4)//5')
+        line = line.replace('NXOwner[rowNx]/4','NXOwner[rowNx]//4').replace('pidNx/4', 'pidNx//4').replace('(sizeNx+4)/5', '(sizeNx+4)//5')
         lines.append('    ' * depth + line.replace('function ', ''))
         if line.endswith(':'):
             depth += 1
@@ -67,6 +67,16 @@ def exercise(script):
     units = {}
     timers = {}
     logs = []
+    tags = {}
+    def make_tag():
+        key = next(guid)
+        tags[key] = SimpleNamespace(visible=False)
+        return key
+
+    def column(key):
+        value = tags[env['NXTags'][key]].text
+        return re.sub(r'\|c[\da-fA-F]{8}|\|r', '', value).split('|n')
+
     event = SimpleNamespace(player=0, target=None, source=None, amount=0., text='', timer=None)
 
     def unit(owner, code, life=1000., slot=1):
@@ -95,6 +105,13 @@ def exercise(script):
 
     noop = lambda *_: None
     env = dict(
+        AE=False, Player=int, GetPlayerName=lambda p: 'Player'+str(p), PV=['']*9,
+        GetLocalPlayer=lambda: event.viewer, Most_Kills=[10]*9, ModuloInteger=lambda x,y:x%y,
+        laneInfoX=[-6524,0,-2176,0,2576,0,6974], laneInfoY=[5150]*7, laneInfoEnabled=[True]*7,
+        GetUnitX=float, GetUnitY=float, CreateTextTag=make_tag, DestroyTextTag=tags.pop,
+        SetTextTagPermanent=noop, SetTextTagTextBJ=lambda k,t,_: setattr(tags[k],'text',t),
+        SetTextTagVisibility=lambda k,v: setattr(tags[k],'visible',v),
+        SetTextTagPos=lambda k,x,y,z: setattr(tags[k],'pos',(x,y)),
         __builtins__={}, true=True, false=False, null=None, I2S=str, I2R=float, R2I=int,
         RMaxBJ=max, RMinBJ=min, IMaxBJ=max, IMinBJ=min, GetHandleId=lambda x: x or 0,
         GetPlayerId=int, GetObjectName=str, StringCase=lambda s, up: s.upper() if up else s.lower(),
@@ -120,7 +137,7 @@ def exercise(script):
         NHxActual=noop, NFxHit=lambda s,t,v,b: v, NHxHit=lambda s,t,v,b: v, NCxHit=lambda s,t,v,b: v,
     )
     for kind, default in [('integer', 0), ('real', 0.), ('boolean', False), ('unit', None),
-                          ('effect', None), ('string', '')]:
+                          ('effect', None), ('texttag', None), ('string', '')]:
         for match in re.finditer(rf'^{kind} (array )?(NX\w+)(?:=([^\n]+))?$', script, re.M):
             array, var, initial = match.groups()
             assert initial in (None, '0', '0.', 'false', 'null'), var
@@ -136,6 +153,7 @@ def exercise(script):
         env[prefix+'Start'] = env[prefix+'End'] = noop
     for suffix in ('Alive Track Credit Attack Wound Healed Heal Guard GuardEnd DropGuard Shield '
                    'RestoreCap Refund Record Spawn Transfer Summary Metric Pick Inspect Show Forecast Chat '
+                   'Rank Tag DropTag CloseBoard HealthCount HealingText Lane TeamColumn KingBoard BoardTick Card Unpick '
                    'ClearRing ClearTen DamageEvent RoundStart RoundEnd Leak').split():
         translate(script, 'NX'+suffix, env)
 
@@ -166,6 +184,7 @@ def exercise(script):
         advance(0.)
 
     assert 'после боя' in chat('-stats')
+    event.viewer=0
     env['Now_Level'] = 10
     env['NXRoundStart']()
     assert 'после боя' in chat('-unit')
@@ -189,6 +208,8 @@ def exercise(script):
     env['NXLeak']()
     env['NXLumber'][0] = 220
     env['NXLumber'][1] = 420
+    env['Most_Kills'][1]+=15
+    env['Most_Kills'][3]+=19
     env['NXRoundEnd']()
     assert 'Base ×2   живы 1/2   всего 1200   ср. 600' in chat('-stats')
     assert 'Base ×1   живы 1/1   всего 2200' in chat('-stats', 2)
@@ -200,9 +221,28 @@ def exercise(script):
     assert 'Выжили 1/2   Прорыв с линии 1   Засыл против команды 220' in logs[0][1]
     env['NXSummary'](4)
     assert logs[1][0] == 4 and 'Засыл против команды 420' in logs[1][1]
+    env['NXBoardTick']()
+    assert column(35)[1]=='Живы  2/3'
+    assert column(36)==['Player0','1/2','15','1200','1300','—','600','1',' '],column(36)
+    assert column(37)==['Player2','1/1','19','2200','0','—','2200','0',' ']
+    assert column(0)==['Волна 10   1/1','Base','Вся армия']
+    assert column(2)==['Урон','1200','1200']
+    assert '220 дер.' in column(35)[-1] and '420 дер.' in column(38)[-1]
+    assert not tags[env['NXTags'][38]].visible
+    event.player,event.target=2,first
+    env['NXPick']()
+    assert '+50%' in column(43)[1] and not tags[env['NXTags'][43]].visible
+    event.player=4
+    env['NXPick']()
+    assert env['NXTags'][45] is None
+    event.player=0
     units[second].code='upgrade-after-round'
     event.target=second
     env['NXPick']()
+    assert '-50%' in column(41)[1] and tags[env['NXTags'][41]].visible
+    assert column(41)[0].startswith('Base ')
+    env['NXUnpick']()
+    assert env['NXTags'][41] is None
     inspection=chat('-unit')
     assert 'Урон 300 / 600' in inspection and 'Получено 1000 / 650' in inspection, inspection
     assert 'Лечение' not in inspection, inspection
@@ -217,17 +257,35 @@ def exercise(script):
     event.target=ally_tower
     env['NXPick']()
     assert 'Выберите свою постройку' in chat('-unit')
+    assert '2200' in column(41)[1]
     assert 'нет записанных данных' in chat('-stats', 4)
+    advance(7.1)
+    env['NXBoardTick']()
+    assert env['NXTags'][41] is None and env['NXTags'][43] is None
     print('Reports: copies, snapshots, replacement, summons, privacy, deaths, overkill, leak count OK')
 
     env['Now_Level']=11
     env['NXRoundStart']()
+    assert not tags
     assert env['NXRows']==env['NXCopies']==0 and env['NXLeaks'][0]==0
     env['NXTrack'](enemy)
     for i in [3,0,6,2,4,5,1]:
         member,_=spawn(f'Grade{i}', 0 if i==0 else i*100, hero=i==5)
         damage(member, enemy, 100+i*100)
     env['NXRoundEnd']()
+    env['NXBoardTick']()
+    assert column(0)[1:-1]==['Grade6','Grade5','Grade4','Grade3','Grade2']
+    assert column(2)[-1]=='2800'
+    before=set(tags)
+    for _ in range(6):
+        advance(1.)
+        env['NXBoardTick']()
+    assert column(0)[1:-1]==['Grade1','Grade0'] and column(2)[-1]=='2800'
+    assert set(tags)==before
+    for _ in range(6):
+        advance(1.)
+        env['NXBoardTick']()
+    assert '1/2' in column(0)[0]
     page1=chat('-STATS')
     page2=chat('-stats 2')
     assert re.findall('Grade[0-9]',page1)==['Grade6','Grade5','Grade4','Grade3','Grade2']
@@ -268,6 +326,8 @@ def exercise(script):
     assert units[patient].hp==1000 and env['NXHealed'](patient)==200
     assert env['NXHurt'][1]==200
     env['NXRoundEnd']()
+    env['NXBoardTick']()
+    assert column(4)==['Лечение','—','200','200']
     assert 'Healer ×1   живы 1/1   всего 200   ср. 200' in chat('-heal')
     assert 'Tank' not in chat('-heal')
     event.target=home
@@ -304,10 +364,30 @@ def exercise(script):
     assert 'Затем арена' in chat('-waves')
     env['Now_Level']=20
     assert re.findall(r'(?m)^(\d+) ',chat('-waves'))==['31','32','33']
+    env['NXRoundStart']()
+    right, right_tower=spawn('East', owner=6)
+    spawn('West',owner=0)
+    env['NXRoundEnd']()
+    for viewer in (0,2,4,6,8):
+        event.viewer=viewer
+        env['NXPageTick']=0
+        env['NXBoardTick']()
+        visible={i for i,k in enumerate(env['NXTags'][:41]) if k and tags[k].visible}
+        expected=({0,1,2,3,4,35,36,37} if viewer in (0,2) else
+                  {30,31,32,33,34,38,39,40} if viewer in (4,6) else set())
+        assert visible==expected,(viewer,visible)
+    event.viewer=event.player=4
+    event.target=right_tower
+    env['NXPick']()
+    assert 'Средний 0' in column(45)[1] and '%' not in column(45)[1]
+    env['AE']=True
+    env['NXBoardTick']()
+    assert not tags
+    print('Field reports: allied visibility on wave 20, cards, totals, paging and cleanup OK')
     print('Forecast: arena and 20 → 31 transition OK')
 
 
 if __name__ == '__main__':
     here = Path(__file__).parent
     exercise(Path(sys.argv[1]).read_text(encoding='utf8') if len(sys.argv)>1 else
-             '\n'.join((here / file).read_text(encoding='utf8') for file in ('runtime.j','events.j')))
+             '\n'.join((here / file).read_text(encoding='utf8') for file in ('runtime.j','reports.j','events.j')))
