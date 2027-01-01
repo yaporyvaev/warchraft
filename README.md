@@ -1,5 +1,15 @@
 # LegionTDx20 3.8.1 NextGen
 
+## ExTD Next v0.1
+
+[Карта для LAN-теста](ExTD%20Next%20v0.1.w3x) · [Первый матч и команды](docs/next/test.md) · [Что изменилось](CHANGELOG.md)
+
+[Бойцы](balance/next/index.html) · [Герои](balance/next/heroes/index.html) · [Засыл](balance/next/sends/index.html) · [Подбор моделей](explorer/README.md)
+
+[ТЗ](docs/next/plan.md) · [Сборка Next](tools/next/README.md) · [Недостающие текстуры для второго игрока](docs/next/textures.md)
+
+Next и классическая [ExTD v0.1](ExTD%20v0.1.w3x) ведутся в `main`. Актуальные правила сборки приведены в [AGENTS.md](AGENTS.md). Ниже сохранены записи о предыдущих версиях.
+
 ## DuoFields — текущая планировка 2×2
 
 Рабочая версия в source соответствует DuoFields.w3x. Предшественник с проверенным LAN-лобби для 1.26 сохранён в tools/classic/Auto2.w3x. Четыре изменённых исходных файла до перепланировки лежат в backups/Auto2-layout. Сборка tools/compact.py без --release создаёт контрольный архив, tools/verify_compact.py проверяет DuoFields.w3x. Для следующего релиза выбирайте новое имя в обоих скриптах.

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ExTD Next · Отчёт после волны</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--text:#f2f2e8;--gold:#ffda8b;--muted:#a9bdc9;--line:#364751;--mint:#89e1ce}
+body{margin:0;background:#0c141b;color:var(--text);font:16px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(820px,94%);margin:clamp(18px,5vh,50px) auto}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+small,footer,p{color:var(--muted);font-size:14px}h1{margin:5px 0 15px;font-size:clamp(24px,4vw,36px);letter-spacing:-.03em}
+b{color:var(--gold)}label,header strong{letter-spacing:.11em;text-transform:uppercase;font-size:12px;font-weight:650;color:var(--mint)}
+section{border:1px solid var(--line);border-radius:11px;padding:clamp(12px,3vw,22px);background:#14212b;margin-bottom:14px}
+#report{background:#102d2e;border-color:#295550}
+#report p{margin:4px 0;color:var(--text)}#report .row{margin-bottom:10px}
+button{color:var(--text);background:#1b303f;border:1px solid #415866;border-radius:6px;padding:8px 13px;font:inherit;font-size:14px;cursor:pointer}
+button:hover:enabled,button:focus-visible{border-color:var(--gold)}
+button[aria-pressed=true],button.chosen{color:#201c10;background:var(--gold);border-color:var(--gold)}
+button:disabled{opacity:.42;cursor:default}
+h2{font-size:19px;margin:0}nav{justify-content:flex-start;margin:15px 0}
+#list{margin:8px 0 14px}
+.line{display:grid;grid-template-columns: minmax(0,1.65fr) .72fr .9fr .88fr;gap:6px;text-align:right;width:100%;align-items:center;font-size:15px;padding:11px 8px}
+.line span:first-child{text-align:left}
+.line.head{color:var(--muted);font-size:13px}
+button.line{position:relative;background:transparent;border:0;border-top:1px solid var(--line);border-radius:0}
+button.line:hover,button.line.active{background:#1e3441}
+button.line.active{box-shadow:inset 3px 0 var(--gold)}
+button.line span:nth-child(3){color:var(--mint);font-weight:bold}
+h3{margin:0 0 4px;font-size:16px}
+#detail{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+#detail p{margin:5px 0 10px}
+#copies{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
+#copies button{padding:6px 10px}
+#unit{background:#0e1a22;border-radius:7px;padding:11px;color:var(--text);font-size:14px}
+footer{padding:2px 3px}
+[hidden]{display:none}
+@media(max-width:550px){.line{font-size:13px;grid-template-columns:1.55fr .63fr .84fr .82fr;padding:10px 6px;gap:4px}.line.head{font-size:11px}button{padding:7px 9px}#report p{font-size:13px}nav{gap:5px}}
+</style>
+<main>
+<header><strong>ExTD Next · Макет</strong><small>Условный пример, без данных матча</small></header>
+<h1>После 12-й волны</h1>
+<section id="report">
+<div class="row"><label>Видит только игрок</label><button id="toggle" aria-expanded="true" aria-controls="panel">Скрыть статистику</button></div>
+<p>Волна +280 · Доход +180 · Король +25 · <b>Итого +485 золота</b></p>
+<p id="summary"></p>
+</section>
+<section id="panel">
+<div class="row"><h2>Мои бойцы</h2><small id="meta"></small></div>
+<nav aria-label="Сортировка" id="sort"></nav>
+<div class="line head"><span>Боец</span><span>В живых</span><span id="metric"></span><span id="avg"></span></div>
+<div id="list"></div>
+<div class="row"><button id="prev">← Назад</button><small id="count"></small><button id="next">Далее →</button></div>
+<div id="detail"></div>
+</section>
+<footer>В макете нажмите на строку, затем на номер бойца. В игре отдельного бойца предлагается выбирать по его постройке. Урон призывов и иллюзий входит в строку призывателя. Эффекты аур и предотвращённый урон в лечение не входят.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=x=>Math.round(x).toLocaleString('ru-RU');
+// Условные записи отдельных построек. Поля каждой записи — урон, полученный урон, лечение, выжил.
+const roster=[
+['Элитный лучник',180,[[3100,0,0,1],[2900,0,0,1],[2800,145,0,1],[2700,530,0,1],[2600,0,0,1],[2500,262,0,1],[2400,186,0,1],[2200,370,0,1],[1800,725,0,0],[1000,725,0,0]]],
+['Лучник',50,[[1050,0,0,1],[890,0,0,1],[520,180,0,0]]],
+['Гвардеец',240,[[2560,3040,0,0],[1870,2570,0,0],[2240,2800,0,0],[2790,2060,0,1]]],
+['Пехотинец',80,[[730,800,0,0],[630,800,0,0],[560,800,0,0]]],
+['Оракул',260,[[1890,130,2200,1],[1550,0,1940,1]]],
+['Жрец',100,[[740,135,390,1],[520,520,260,0]]],
+['Голиаф',465,[[3810,2150,0,0],[3450,1760,0,0]]],
+['Гидра',610,[[18250,2770,0,0]]],
+['Ветеран',125,[[3300,1430,0,0],[2500,1300,0,0]]],
+['Страж',140,[[2100,1400,0,0]]]
+].map(([name,gold,units])=>({name,gold,units,n:units.length,total:[0,1,2,3].map(i=>units.reduce((s,u)=>s+u[i],0))}));
+const modes=['Урон','Получено','Лечение','Урон / 100 зол.'];
+const total=roster.reduce((s,g)=>s+g.n,0),alive=roster.reduce((s,g)=>s+g.total[3],0);
+$('summary').textContent='Выжило '+alive+' из '+total+' · Прорвалось с линии 3 · Засыл против команды 640 дерева';
+$('meta').textContent=total+' бойцов · '+roster.length+' типов';
+let mode=0,page=0,selected=roster[0],copy=0;
+const size=5;
+const score=g=>mode===3?100*g.total[0]/(g.gold*g.n):g.total[mode];
+function showCopy(){
+ const g=selected,u=g.units[copy];
+ $('unit').textContent='№ '+(copy+1)+' · '+(u[3]?'Выжил':'Погиб')+' · Урон '+fmt(u[0])+' · Получено '+fmt(u[1])+' · Лечение '+fmt(u[2]);
+ Array.from($('copies').children).forEach((el,i)=>el.setAttribute('aria-pressed',i===copy));
+}
+function detail(){
+ const g=selected;
+ $('detail').innerHTML='<h3>'+g.name+' ×'+g.n+' · '+fmt(g.gold*g.n)+' золота</h3><p>Общий урон '+fmt(g.total[0])+' · В среднем '+fmt(g.total[0]/g.n)+' · На 100 золота '+fmt(g.total[0]*100/(g.gold*g.n))+'</p><div id="copies"></div><div id="unit"></div>';
+ g.units.forEach((u,i)=>{const b=document.createElement('button');b.textContent='№ '+(i+1);b.onclick=()=>{copy=i;showCopy()};$('copies').append(b)});
+ showCopy();
+}
+function draw(reset){
+ const order=roster.filter(g=>mode!==2||score(g)>0).sort((a,b)=>score(b)-score(a));
+ const visible=order.slice(page*size,(page+1)*size);
+ if(reset){selected=visible[0];copy=0}
+ $('metric').textContent=mode===3?'На 100':modes[mode];
+ $('avg').textContent=mode===3?'Вложено':'На одного';
+ $('list').replaceChildren();
+ visible.forEach(g=>{
+  const b=document.createElement('button');b.className='line'+(selected===g?' active':'');
+  b.innerHTML=[g.name+' ×'+g.n,g.total[3]+'/'+g.n,fmt(score(g)),fmt(mode===3?g.gold*g.n:score(g)/g.n)].map(t=>'<span>'+t+'</span>').join('');
+  b.onclick=()=>{selected=g;copy=0;draw(false)};$('list').append(b)
+ });
+ $('prev').disabled=page===0;$('next').disabled=(page+1)*size>=order.length;
+ $('count').textContent='Страница '+(page+1)+' из '+Math.ceil(order.length/size);
+ Array.from($('sort').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===mode));
+ detail()
+}
+modes.forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>{mode=i;page=0;draw(true)};$('sort').append(b)});
+$('prev').onclick=()=>{page--;draw(true)};
+$('next').onclick=()=>{page++;draw(true)};
+$('toggle').onclick=()=>{const p=$('panel');p.hidden=!p.hidden;$('toggle').setAttribute('aria-expanded',!p.hidden);$('toggle').textContent=p.hidden?'Статистика бойцов':'Скрыть статистику'};
+draw(true)
+</script></html>

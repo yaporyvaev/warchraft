@@ -7,8 +7,9 @@ p.add_argument('id',help='ID постройки или боевой формы �
 p.add_argument('--basis',type=float,help='Суммарная подходящая база эффекта под аурой')
 p.add_argument('--uptime',type=float,default=1,help='Доля боя в радиусе от 0 до 1')
 p.add_argument('--prototype',type=Path,help='JSON с тремя уровнями для сравнения')
+p.add_argument('--next',action='store_true',help='Справочник ExTD Next')
 a=p.parse_args()
-data=json.loads(Path('balance/heroes/atlas.json').read_text(encoding='utf8'))
+data=json.loads(Path('balance/next/heroes/atlas.json' if a.next else 'balance/heroes/atlas.json').read_text(encoding='utf8'))
 mpq=Path(data['version']+'.w3x')
 if not mpq.exists() or hashlib.sha256(mpq.read_bytes()).hexdigest()!=data['sha256']:
     p.error('Обнови каталог и проверь путь к архиву')
@@ -46,6 +47,26 @@ for x in branch:
     print('  Способности WE / YE',','.join(x['tower']['abilities']),'/',','.join(x['fighter']['abilities']))
     for k in x['auras']:
         ab=data['abilities'][k]
+        if 'next' in ab:
+            effect=ab['next']
+            print(' ',k,ab['name'],'радиус',effect['radius'],ab['tip'])
+            if a.basis is not None:
+                # The input is eligible damage only, or summed targets for armor/regen.
+                cases={
+                    'h0FK':('DPS основной цели',(.10,.16,.22)),
+                    'h0EO':('DPS ближних без других ускорений',(.05,.07,.10)),
+                    'h0GI':('HP/с до лимита 5% на бойца',(.12,.20,.28)),
+                    'h0EJ':('возврат от ближних атак в секунду',(.20,.35,.50)),
+                    'h0G5':('маны/с до лимита на бойца',(.03,.05,.07)),
+                    'h0DE':('HP/с раненым без перелечения',(6,12,18)),
+                    'h0EK':('сумма бонусов брони',(2,3,4)),
+                    'h0EQ':('DPS дальних, без брони ближних',(.06,.10,.15)),
+                    'h0H6':('изменение DPS врагов от скорости атаки',(-.03,-.06,-.09))}
+                if x['hero'] in cases:
+                    caption,rates=cases[x['hero']]
+                    print('  Оценка',caption,round(rates[lvl-1]*a.basis*a.uptime,2))
+                else: print('  Для метки нужны броня и урон по конкретной цели.')
+            continue
         s=ab['slk']
         code=s['code']
         print(' ',k,ab['name'],'радиус',s.get('Area1'),'цели',s.get('targs1'),'A/B',s.get('DataA1'),s.get('DataB1'))

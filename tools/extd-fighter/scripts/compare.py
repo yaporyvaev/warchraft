@@ -17,8 +17,9 @@ for name in ("gold", "wood", "hp", "distance", "low", "high"):
     parser.add_argument("--"+name, type=int, default=0 if name=="wood" else None)
 parser.add_argument("--cool", type=float)
 parser.add_argument("--attack")
+parser.add_argument('--next',action='store_true',help='Справочник ExTD Next')
 args = parser.parse_args()
-data = json.loads(Path("balance/atlas.json").read_text(encoding="utf8"))
+data = json.loads(Path('balance/next/atlas.json' if args.next else 'balance/atlas.json').read_text(encoding="utf8"))
 archive = Path(data["version"]+".w3x")
 if not archive.exists() or hashlib.sha256(archive.read_bytes()).hexdigest()!=data["sha256"]:
     parser.error("Архив и справочник расходятся. Сначала установи актуальную версию.")
