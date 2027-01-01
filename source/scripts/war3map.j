@@ -6921,7 +6921,7 @@ call CreateTimerDialogBJ(ConstructionTimer,gameNum+"Level "+I2S(Now_Level+1)+" i
 call StartTimerBJ(AutoChempionTimer,false,1.)
 set EX=bj_lastCreatedTimerDialog
 if NF=="" then
-call DisplayTimedTextToForce(bj_FORCE_ALL_PLAYERS,7.,"|cff7edaffExTD v0.4  2x2|r   Совместная оборона   |cffd59affСлучайные бойцы и чемпионы|r")
+call DisplayTimedTextToForce(bj_FORCE_ALL_PLAYERS,7.,"|cff7edaffExTD v0.5  2x2|r   Совместная оборона   |cffd59affСлучайные бойцы и чемпионы|r")
 endif
 call DisplayTimedTextToForce(bj_FORCE_ALL_PLAYERS,7.,"До первой волны |cff7edaff80 сек.|r")
 call PlaySoundBJ_FIX(EQ)
@@ -9548,7 +9548,7 @@ Secondary Mode (can be combined)
 |CFFFF0000-AC|r: All Champions
 |CFFFF0000-NC|r: No Champions","ReplaceableTextures\\CommandButtons\\BTNScrollUber.blp")
 call CreateQuestBJ(2,"Волны 4–8","Бонусы к здоровью и среднему урону обычной атаки крипов в режиме 2×2. За основу взяты характеристики до усиления.|n|n4. Quilbeast    +25% HP, +10% урона|n5. Hawk    +35% HP, +15% урона|n6. Rock Golem    +40% HP, +18% урона|n7. Satyr    +45% HP, +20% урона|n8. Acolyte    +50% HP, +22% урона|n|nНа четвёртой волне прикройте стрелков бойцами с тяжёлой бронёй. Магическая атака особенно эффективна против Quilbeast. Бонусы чемпионов считаются отдельно.","ReplaceableTextures\\CommandButtons\\BTNScrollUber.blp")
-call CreateQuestBJ(2,"Credits","ExTD v0.4
+call CreateQuestBJ(2,"Credits","ExTD v0.5
 Based on Legion TD x20 |cffe2222cNextGen|r
 Edited by Excellent, Ozgame Team, G0mez, HappyGhoul, SPK-S, Уборщик, DrTema, SLAVA_DROM
 ---------------","ReplaceableTextures\\CommandButtons\\BTNHydralisk.blp")
@@ -10162,6 +10162,26 @@ set FunLine[17]="Я так понимаю, могу сходить за пиво
 set FunLine[18]="Сейчас придёт зелёная хуйня и проверит вашу расстановку."
 set FunLine[19]="Вот ведь можете, когда перестаёте заниматься хуйнёй!"
 set FunLine[20]="Ещё раз в меня ткнёшь — сам пойдёшь танковать."
+set FunLine[21]="Я вас обоих указал в завещании. Как причину смерти."
+set FunLine[22]="Казна пуста, господа. Всё ушло на валерьянку."
+set FunLine[23]="Возьмите его на службу. Он хотя бы до работы дошёл."
+set FunLine[24]="Тихо. Может, он нас не заметит."
+set FunLine[25]="Это что за херня? У меня сегодня именины, что ли?!"
+set FunLine[26]=FunLine[6]
+set FunLine[27]=FunLine[7]
+set FunLine[28]=FunLine[8]
+set FunLine[29]=FunLine[9]
+set FunLine[30]=FunLine[10]
+set FunLine[31]=FunLine[11]
+set FunLine[32]=FunLine[12]
+set FunLine[33]=FunLine[13]
+set FunLine[34]=FunLine[14]
+set FunLine[35]=FunLine[15]
+set FunLine[36]=FunLine[16]
+set FunLine[37]=FunLine[17]
+set FunLine[38]=FunLine[18]
+set FunLine[39]=FunLine[19]
+set FunLine[40]=FunLine[20]
 set FunDuration[1]=4781
 set FunDuration[2]=4154
 set FunDuration[3]=3135
@@ -10182,6 +10202,11 @@ set FunDuration[17]=3449
 set FunDuration[18]=5016
 set FunDuration[19]=5277
 set FunDuration[20]=4990
+set FunDuration[21]=6009
+set FunDuration[22]=4938
+set FunDuration[23]=5303
+set FunDuration[24]=3710
+set FunDuration[25]=4912
 set FunDuration[26]=4676
 set FunDuration[27]=4180
 set FunDuration[28]=5251
@@ -10238,11 +10263,15 @@ set FKVariants[cueFK]=countFK
 set FKPriority[cueFK]=rankFK
 endfunction
 
-// Share the text bag between both recordings. Draw only when the line plays.
-function FKDraw takes integer cueFK returns integer
+// Keep distinct pairs independent. Rotate shared texts across both speakers.
+function FKDraw takes integer cueFK, integer sideFK returns integer
 local integer sizeFK=FKVariants[cueFK]
-local integer pickFK=cueFK
+local integer pickFK
 local integer leftFK=sizeFK
+if sideFK==1 and cueFK<=4 then
+set cueFK=cueFK+20
+endif
+set pickFK=cueFK
 if sizeFK>1 then
 set pickFK=cueFK+FunRand(sizeFK)
 loop
@@ -10263,7 +10292,7 @@ endif
 set FKUsed[pickFK]=true
 set FKLast[cueFK]=pickFK
 endif
-return pickFK
+return 1+ModuloInteger(pickFK-1,20)
 endfunction
 
 function FKOffer takes integer sideFK, integer cueFK returns nothing
@@ -10290,15 +10319,11 @@ endfunction
 
 function FKPlay takes integer sideFK returns nothing
 local integer cueFK=FKPending[sideFK]
-local integer lineFK=FKDraw(cueFK)
-local integer fileFK=lineFK+20*sideFK
+local integer fileFK=FKDraw(cueFK,sideFK)+20*sideFK
 local integer msFK
 local integer secondsFK
 local string colorFK="|cffffce52"
 local string labelFK="Король Запада"
-if lineFK<=5 then
-set fileFK=lineFK
-endif
 set msFK=FunDuration[fileFK]
 set secondsFK=(msFK+1249)/1000
 if sideFK==1 then
@@ -10312,8 +10337,8 @@ set FKReady[sideFK]=FunTime+30
 set FunVoiceUntil=FunTime+secondsFK
 set FKVoice=FKClips[fileFK]
 call StartSound(FKVoice)
-call DisplayTimedTextToForce(bj_FORCE_ALL_PLAYERS,I2R(IMaxBJ(5,secondsFK)),colorFK+labelFK+"|r  "+FunLine[lineFK])
-call FunFloat(FunKing[sideFK],colorFK+FunLine[lineFK]+"|r")
+call DisplayTimedTextToForce(bj_FORCE_ALL_PLAYERS,I2R(IMaxBJ(5,secondsFK)),colorFK+labelFK+"|r  "+FunLine[fileFK])
+call FunFloat(FunKing[sideFK],colorFK+FunLine[fileFK]+"|r")
 endfunction
 
 function FKObserve takes integer sideFK returns nothing
@@ -32577,7 +32602,7 @@ call SetPlayerAllianceStateAllyBJ(Player(9),Player(6),true)
 call SetPlayerAllianceStateAllyBJ(Player(9),Player(7),true)
 endfunction
 function config takes nothing returns nothing
-call SetMapName("ExTD v0.4")
+call SetMapName("ExTD v0.5")
 call SetMapDescription("Build your warriors to defend your King vs a horde of menacing enemies.
 Edited by Excellent, OZGame Team, G0mez, HappyGhoul, SPK-S, Zemphyrrian420, DrTema, SLAVA_DROM
 Luna")

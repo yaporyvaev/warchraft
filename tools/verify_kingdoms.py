@@ -19,8 +19,14 @@ WAVE_SHA = {
     'ExTD v0.3': 'fcd0df11af6c38ac2b1c0a8786d3db96e94d87ed57fde8fd01176141129a3cd4',
     'ExTD Next v0.4': '07eb046eb510fde8f2bf16d82d1cf696ee6e75c42cd1dbf33f7a786a08c65c7d',
 }
-PARTY_BASE = {'ExTD v0.4': 'ExTD v0.3', 'ExTD Next v0.5': 'ExTD Next v0.4'}
-VOICE_FILES = [rf'Party\{i}.mp3' for i in (*range(1,21), *range(26,41))]
+FIRST_PARTY = {'ExTD v0.4': 'ExTD v0.3', 'ExTD Next v0.5': 'ExTD Next v0.4'}
+PARTY_SHA = {
+    'ExTD v0.4': 'cf99c831bad4fd4ad11cad558fb4ad2b6f375092c569f35a6ce2b1d75a362c07',
+    'ExTD Next v0.5': 'b4249541e6d417a74f7d703f198d4367e175056e47806624da345393a0c3df05',
+}
+PARTY_BASE = {'ExTD v0.5': 'ExTD v0.4', 'ExTD Next v0.6': 'ExTD Next v0.5'}
+VOICE_FILES = [rf'Party\{i}.mp3' for i in range(1,41)]
+FIRST_VOICES = VOICE_FILES[:20]+VOICE_FILES[25:]
 
 
 def unpack(path):
@@ -159,17 +165,19 @@ def without_party(script):
 
 def check_party(path, previous):
     """Shared with the classic pre-release check, before catalog regeneration."""
-    assert previous.stem == PARTY_BASE[path.stem]
-    assert sha256(previous.read_bytes()).hexdigest() == WAVE_SHA[previous.stem]
+    first = path.stem in FIRST_PARTY
+    voices = FIRST_VOICES if first else VOICE_FILES
+    assert previous.stem == (FIRST_PARTY if first else PARTY_BASE)[path.stem]
+    assert sha256(previous.read_bytes()).hexdigest() == (WAVE_SHA if first else PARTY_SHA)[previous.stem]
     assert path.stat().st_size <= 8 * 1024 * 1024
     old, new = unpack(previous), unpack(path)
-    expected = old.keys() | set(VOICE_FILES)
+    expected = old.keys() | set(voices)
     assert new.keys() == expected, new.keys() ^ expected
     altered = {name for name in old if old[name] != new[name]}
     assert altered == {JASS, 'war3map.w3i', 'war3map.imp'}, altered
     for before, after in [(previous.read_bytes()[:512], path.read_bytes()[:512]),
                           (old['war3map.w3i'], new['war3map.w3i']),
-                          (old[JASS], without_party(new[JASS]))]:
+                          (old[JASS] if first else without_party(old[JASS]), without_party(new[JASS]))]:
         assert after == before.replace(previous.stem.encode(), path.stem.encode())
     script = new[JASS].decode()
     assert f'call SetMapName("{path.stem}")' in script
@@ -179,23 +187,32 @@ def check_party(path, previous):
         assert not arrays & locals_used, (fn, arrays & locals_used)
 
     before, after = old['war3map.imp'], new['war3map.imp']
+    # Keep the original import entries byte-for-byte, followed by ordered audio paths.
     version, count = struct.unpack_from('<II', before)
-    prefix = struct.pack('<II', version, count + len(VOICE_FILES)) + before[8:]
-    assert after.startswith(prefix) and after.endswith(b'\0')
-    appended = after[len(prefix):-1].split(b'\0')
-    assert sorted(appended) == sorted(b'\r' + n.encode() for n in VOICE_FILES)
-    for n in VOICE_FILES:
+    original = before[8:]
+    if not first:
+        suffix = b''.join(b'\r'+n.encode()+b'\0' for n in FIRST_VOICES)
+        assert original.endswith(suffix)
+        original = original[:-len(suffix)]
+        count -= len(FIRST_VOICES)
+    prefix = struct.pack('<II', version, count + len(voices)) + original
+    assert after == prefix + b''.join(b'\r'+n.encode()+b'\0' for n in voices)
+    assert len({new[n] for n in voices}) == len(voices)
+    for n in voices:
         clip = new[n]
         assert clip == (root/'source'/n.replace('\\','/')).read_bytes(), n
         assert len(clip) > 4 and (clip.startswith(b'ID3') or
                                   (clip[0] == 255 and clip[1] & 0xe6 == 0xe2)), n
-    for west, east in zip(VOICE_FILES[5:20], VOICE_FILES[20:]):
-        assert new[west] != new[east], (west, east)
     check_scene(new, script, path.stem.startswith('ExTD Next'))
     print(path.name, len(new), 'members, voices and baseline verified against', previous.name)
 
 
 def verify(path):
+    if path.stem in FIRST_PARTY:
+        previous = root/(FIRST_PARTY[path.stem]+'.w3x')
+        verify(previous)
+        assert sha256(path.read_bytes()).hexdigest() == PARTY_SHA[path.stem]
+        return check_party(path,previous)
     if path.stem in PARTY_BASE:
         previous = root/(PARTY_BASE[path.stem]+'.w3x')
         verify(previous)
