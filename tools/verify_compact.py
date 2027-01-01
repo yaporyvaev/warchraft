@@ -2,8 +2,15 @@ from map import *
 from hashlib import sha256
 import struct,re,collections
 from winter_checks import SHEETS, terrain, unit_sheet, normalize_wave
+from verify_kingdoms import check_party, PARTY_BASE, VOICE_FILES, WAVE_SHA
 base=root/'ExTD v0.1.w3x'
-target=Path(sys.argv[1]) if len(sys.argv)>1 else root/'ExTD v0.3.w3x'
+target=Path(sys.argv[1]) if len(sys.argv)>1 else root/'ExTD v0.4.w3x'
+assert target.stem in ('ExTD v0.3','ExTD v0.4')
+party=target.stem in PARTY_BASE
+if party:
+ check_party(target,root/(PARTY_BASE[target.stem]+'.w3x'))
+else:
+ assert sha256(target.read_bytes()).hexdigest()==WAVE_SHA[target.stem]
 if not src.exists():src=root/'BASE.w3x'
 assert sha256(src.read_bytes()).hexdigest()=='41ee26f59724195d3a6b032023afe18f7805e21d2317355a8d0b31ca033ded11'
 archive(base)
@@ -25,7 +32,7 @@ terrain(original_tiles,read("war3map.w3e"))
 for n,d in hashes.items():assert sha256(read(n)).digest()==d,n
 j=read('scripts\\war3map.j').decode('utf8')
 def body(script,n):return re.search('(?ms)^function '+n+' takes .*?^endfunction',script)[0]
-assert j.encode('utf8')==(root/'source/scripts/war3map.j').read_bytes()
+if party:assert j.encode('utf8')==(root/'source/scripts/war3map.j').read_bytes()
 arrays=set(re.findall(r'(?m)^\w+ array (\w+)',j.split('endglobals')[0]))
 for fn in ('DuoScaleWave','CollectPackUnit','ClearPackUnits','ReadPackUnits','CollectWaveBuffs','RefreshWaveOrder','CollectMeridian','DuoInherit'):
  locals_used=set(re.findall(r'(?m)^\s*local\s+\w+\s+(\w+)',body(j,fn)))
@@ -50,11 +57,11 @@ for n in ('XM','OM','RM','IM','JM','KM','MM','PM'):
  assert next(l for l in previous.splitlines() if l.startswith('set '+n+'=Rect(')) in j
 for ext in ('w3i','w3e','wpm','doo'):
  n='war3map.'+ext
- assert read(n)==(root/'source'/n).read_bytes()
+ if party or ext!='w3i':assert read(n)==(root/'source'/n).read_bytes()
 info=read('war3map.w3i')
-assert info[12:].split(b'\0',1)[0]==b'ExTD v0.3'
-assert 'call SetMapName("ExTD v0.3")' in j
-assert target.read_bytes()[8:18]==b'ExTD v0.3\0'
+assert info[12:].split(b'\0',1)[0]==target.stem.encode()
+assert f'call SetMapName("{target.stem}")' in j
+assert target.read_bytes()[8:18]==target.stem.encode()+b'\0'
 p=info.index(b'Player 1')-20
 assert struct.unpack_from('<I',info,p)==(8,)
 assert struct.unpack_from('<I',target.read_bytes(),22)==(6,)
@@ -143,7 +150,7 @@ assert not re.search(r'(?m)^(?!//).*GetPlayerName.*(?:==|!=)',j)
 assert not re.search(r'(?m)^call (?:PlayMusic|PlayThematicMusic|SetMapMusic)',j)
 assert not re.search(r"CreateNUnitsAtLoc\( 1, '(?:h223|h234|h235|hs34|hg35)'",j)
 names=read('(listfile)').decode().splitlines()
-assert not any(n.lower().endswith('.mp3') for n in names)
+assert {n for n in names if n.lower().endswith('.mp3')}==(set(VOICE_FILES) if party else set())
 assert all(read(n) is not None for n in names)
 for n in names:
  if n.lower().endswith(('.txt','.j','.slk','.w3i','.wts')):

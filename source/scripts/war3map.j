@@ -2392,6 +2392,99 @@ integer WAVE_KICK_DISABLE_AT
 integer CheckGroupUnit=0
 integer CheckPlayer_ID=0
 real State=0.0
+// PARTY BEGIN
+boolean FunOn=true
+boolean FunNext=false
+boolean FunBattle=false
+integer FunWave=0
+integer FunTime=0
+integer FunVoiceUntil=0
+integer FunSeed=31
+integer FunIntroTime=0
+integer FunTenTime=0
+integer FunHead=0
+integer FunTail=0
+integer FunNextText=0
+string array FunText
+integer array FunSeconds
+integer array FunDuration
+string array FunLine
+unit array FunKing
+integer array FunHits
+integer array FunLow
+integer array FunCrowd
+integer array FunSaves
+integer array FunAtKing
+boolean array FunActive
+integer array FunLeaks
+integer array FunKills
+integer array FunTotal
+integer array FunAlive
+integer array FunSent
+integer array FunBought
+integer array FunStreak
+integer array FunFails
+real array FunDamage
+unit array FunSample
+group FunCrossed=null
+group FunReached=null
+group FunFighters=null
+trigger FunMeter=null
+sound FunChime=null
+integer array FKVariants
+integer array FKPriority
+boolean array FKUsed
+integer array FKLast
+integer array FKPending
+integer array FKReady
+integer array FKSeen
+boolean array FKLeaked
+boolean array FKHit
+integer array FKClean
+integer array FKClickCount
+integer array FKClickUntil
+integer array FKClickSide
+integer FKTurn=0
+sound FKVoice=null
+sound array FKClips
+integer array FBWindow
+integer FBPending=0
+integer FBTarget=0
+integer FBPlayer=0
+integer FBOther=0
+integer FBLastKills=0
+integer FBLastEnd=0
+integer FBCandidates=0
+boolean array FBUsed
+integer array FBPair
+integer array FBHalf
+string array FBText
+string array FBTitle
+string array FBComment
+integer array FBScore
+boolean array FBClaimed
+string array FATitle
+string array FAFact
+string array FARemark
+boolean array FASeen
+integer FAWins=0
+integer FALastRound=0
+integer FAId=0
+integer FAOwner=0
+integer FARank=0
+integer FATies=0
+boolean FAHidden=false
+integer array FAPrevLeaks
+integer array FAPrevFails
+integer array FAPrevKills
+integer array FAPrevStreak
+boolean array FAPrevLost
+string array FACaption
+boolean array FAShown
+integer FAFloatId=0
+integer FAFloatPid=0
+integer FAFloatTies=0
+// PARTY END
 endglobals
 native UnitAlive takes unit id_1 returns boolean
 //NEW MEMHACK API
@@ -6821,11 +6914,14 @@ call A_V(2.)
 call TimerDialogDisplay(LA,false)
 call DestroyTimerDialog(LA)
 call StartTimerBJ(ConstructionTimer,false,80.)
+// PARTY BEGIN
+set FunIntroTime=FunTime+9
+// PARTY END
 call CreateTimerDialogBJ(ConstructionTimer,gameNum+"Level "+I2S(Now_Level+1)+" in")
 call StartTimerBJ(AutoChempionTimer,false,1.)
 set EX=bj_lastCreatedTimerDialog
 if NF=="" then
-call DisplayTimedTextToForce(bj_FORCE_ALL_PLAYERS,7.,"|cff7edaffExTD v0.3  2x2|r   Совместная оборона   |cffd59affСлучайные бойцы и чемпионы|r")
+call DisplayTimedTextToForce(bj_FORCE_ALL_PLAYERS,7.,"|cff7edaffExTD v0.4  2x2|r   Совместная оборона   |cffd59affСлучайные бойцы и чемпионы|r")
 endif
 call DisplayTimedTextToForce(bj_FORCE_ALL_PLAYERS,7.,"До первой волны |cff7edaff80 сек.|r")
 call PlaySoundBJ_FIX(EQ)
@@ -6983,6 +7079,9 @@ call IssuePointOrderByIdLoc(GetEnumUnit(),851983,DI)
 endfunction
 function D0E takes nothing returns nothing
 set TI=GetRandomInt(12,19)
+// PARTY BEGIN
+set FunSeed=TI
+// PARTY END
 set QV[1]="|cffEEBC86Лёгкая|r"
 set QV[2]="|cffFF8000Средняя|r"
 set QV[3]="|cff408040Тяжёлая|r"
@@ -9449,7 +9548,7 @@ Secondary Mode (can be combined)
 |CFFFF0000-AC|r: All Champions
 |CFFFF0000-NC|r: No Champions","ReplaceableTextures\\CommandButtons\\BTNScrollUber.blp")
 call CreateQuestBJ(2,"Волны 4–8","Бонусы к здоровью и среднему урону обычной атаки крипов в режиме 2×2. За основу взяты характеристики до усиления.|n|n4. Quilbeast    +25% HP, +10% урона|n5. Hawk    +35% HP, +15% урона|n6. Rock Golem    +40% HP, +18% урона|n7. Satyr    +45% HP, +20% урона|n8. Acolyte    +50% HP, +22% урона|n|nНа четвёртой волне прикройте стрелков бойцами с тяжёлой бронёй. Магическая атака особенно эффективна против Quilbeast. Бонусы чемпионов считаются отдельно.","ReplaceableTextures\\CommandButtons\\BTNScrollUber.blp")
-call CreateQuestBJ(2,"Credits","ExTD v0.3
+call CreateQuestBJ(2,"Credits","ExTD v0.4
 Based on Legion TD x20 |cffe2222cNextGen|r
 Edited by Excellent, Ozgame Team, G0mez, HappyGhoul, SPK-S, Уборщик, DrTema, SLAVA_DROM
 ---------------","ReplaceableTextures\\CommandButtons\\BTNHydralisk.blp")
@@ -10041,10 +10140,1270 @@ call UnitRemoveAbility(JV[i_1],'A911')
 set i_1=i_1+2
 endloop
 endfunction
+// PARTY BEGIN
+function FunClips takes nothing returns nothing
+set FunLine[1]="Я посмотрел на своих защитников. Сегодня будет интересный день."
+set FunLine[2]="В прошлый раз вы обещали больше не пить перед боем."
+set FunLine[3]="А этого вы специально пропустили?"
+set FunLine[4]="Господа, у нас тут вообще-то оборона."
+set FunLine[5]="Во имя Света! Вы вообще собираетесь кого-нибудь убивать?!"
+set FunLine[6]="А вы им ещё ворота откройте, чтоб не толкались!"
+set FunLine[7]="Я король, блять! Почему я работаю танком?!"
+set FunLine[8]="Я пережил два нашествия Плети. Вас я, чувствую, не переживу."
+set FunLine[9]="Один долбоёб — случайность. Два — уже королевская гвардия."
+set FunLine[10]="А можно мне тех двоих из другой команды?"
+set FunLine[11]="Свет да хранит вас. Потому что я уже заебался."
+set FunLine[12]="Э! Ты куда мечом тычешь?!"
+set FunLine[13]="Передайте моему сыну, чтобы нанял других."
+set FunLine[14]="Я уже вижу Свет. И он, сука, всё ближе."
+set FunLine[15]="Так. А теперь честно. Кто из вас поставил на мою смерть?"
+set FunLine[16]="Молодцы, мужики. Даже доебаться не до чего."
+set FunLine[17]="Я так понимаю, могу сходить за пивом?"
+set FunLine[18]="Сейчас придёт зелёная хуйня и проверит вашу расстановку."
+set FunLine[19]="Вот ведь можете, когда перестаёте заниматься хуйнёй!"
+set FunLine[20]="Ещё раз в меня ткнёшь — сам пойдёшь танковать."
+set FunDuration[1]=4781
+set FunDuration[2]=4154
+set FunDuration[3]=3135
+set FunDuration[4]=3292
+set FunDuration[5]=4572
+set FunDuration[6]=4285
+set FunDuration[7]=4180
+set FunDuration[8]=5042
+set FunDuration[9]=5016
+set FunDuration[10]=3449
+set FunDuration[11]=4311
+set FunDuration[12]=3344
+set FunDuration[13]=4494
+set FunDuration[14]=4023
+set FunDuration[15]=4676
+set FunDuration[16]=3867
+set FunDuration[17]=3449
+set FunDuration[18]=5016
+set FunDuration[19]=5277
+set FunDuration[20]=4990
+set FunDuration[26]=4676
+set FunDuration[27]=4180
+set FunDuration[28]=5251
+set FunDuration[29]=5382
+set FunDuration[30]=3605
+set FunDuration[31]=4598
+set FunDuration[32]=2926
+set FunDuration[33]=3788
+set FunDuration[34]=4363
+set FunDuration[35]=5094
+set FunDuration[36]=4232
+set FunDuration[37]=3684
+set FunDuration[38]=5329
+set FunDuration[39]=4833
+set FunDuration[40]=5147
+endfunction
+
+// Observe existing synchronized rolls. Never advance the game's random generator.
+function FunRand takes integer limitFun returns integer
+set FunSeed=ModuloInteger(FunSeed*48271+17,44449)
+return ModuloInteger(FunSeed,limitFun)
+endfunction
+
+function FunName takes integer pidFun returns string
+return PV[pidFun+1]+GetPlayerName(Player(pidFun))+"|r"
+endfunction
+
+function FunFloat takes unit whoFun, string textFun returns nothing
+local texttag tagFun
+if whoFun==null or GetUnitTypeId(whoFun)==0 then
+return
+endif
+set tagFun=CreateTextTag()
+call SetTextTagTextBJ(tagFun,textFun,10.)
+call SetTextTagPos(tagFun,GetUnitX(whoFun),GetUnitY(whoFun),160.)
+call SetTextTagVelocity(tagFun,0.,.025)
+call SetTextTagPermanent(tagFun,false)
+call SetTextTagLifespan(tagFun,4.)
+call SetTextTagFadepoint(tagFun,3.)
+call SetTextTagVisibility(tagFun,IsUnitVisible(whoFun,GetLocalPlayer()))
+set tagFun=null
+endfunction
+
+function FunAnnounce takes string textFun, integer secondsFun returns nothing
+if FunOn and FunTail<8191 then
+set FunTail=FunTail+1
+set FunText[FunTail]=textFun
+set FunSeconds[FunTail]=secondsFun
+endif
+endfunction
+
+function FKCue takes integer cueFK, integer countFK, integer rankFK returns nothing
+set FKVariants[cueFK]=countFK
+set FKPriority[cueFK]=rankFK
+endfunction
+
+// Share the text bag between both recordings. Draw only when the line plays.
+function FKDraw takes integer cueFK returns integer
+local integer sizeFK=FKVariants[cueFK]
+local integer pickFK=cueFK
+local integer leftFK=sizeFK
+if sizeFK>1 then
+set pickFK=cueFK+FunRand(sizeFK)
+loop
+exitwhen leftFK==0 or not FKUsed[pickFK]
+set leftFK=leftFK-1
+set pickFK=cueFK+ModuloInteger(pickFK-cueFK+1,sizeFK)
+endloop
+if leftFK==0 then
+loop
+exitwhen leftFK==sizeFK
+set FKUsed[cueFK+leftFK]=false
+set leftFK=leftFK+1
+endloop
+if pickFK==FKLast[cueFK] then
+set pickFK=cueFK+ModuloInteger(pickFK-cueFK+1,sizeFK)
+endif
+endif
+set FKUsed[pickFK]=true
+set FKLast[cueFK]=pickFK
+endif
+return pickFK
+endfunction
+
+function FKOffer takes integer sideFK, integer cueFK returns nothing
+if FunOn and FKPriority[cueFK]>FKPriority[FKPending[sideFK]] and (FunTime>=FKReady[sideFK] or FKPriority[cueFK]>=100) then
+set FKPending[sideFK]=cueFK
+endif
+endfunction
+
+// Repeated damage, re-entry and healing across a threshold count once per wave.
+function FKOnce takes integer sideFK, integer cueFK returns nothing
+local integer keyFK=sideFK*21+cueFK
+if FKSeen[keyFK]!=FunWave and (FunTime>=FKReady[sideFK] or FKPriority[cueFK]>=100) then
+set FKSeen[keyFK]=FunWave
+call FKOffer(sideFK,cueFK)
+endif
+endfunction
+
+function FKStop takes nothing returns nothing
+if FKVoice!=null then
+call StopSound(FKVoice,false,false)
+set FKVoice=null
+endif
+endfunction
+
+function FKPlay takes integer sideFK returns nothing
+local integer cueFK=FKPending[sideFK]
+local integer lineFK=FKDraw(cueFK)
+local integer fileFK=lineFK+20*sideFK
+local integer msFK
+local integer secondsFK
+local string colorFK="|cffffce52"
+local string labelFK="Король Запада"
+if lineFK<=5 then
+set fileFK=lineFK
+endif
+set msFK=FunDuration[fileFK]
+set secondsFK=(msFK+1249)/1000
+if sideFK==1 then
+set colorFK="|cff7edaff"
+set labelFK="Король Востока"
+endif
+set FKPending[sideFK]=0
+set FKTurn=1-sideFK
+set FKReady[sideFK]=FunTime+30
+// Use encoded durations plus 250 ms of headroom. Local audio state can differ.
+set FunVoiceUntil=FunTime+secondsFK
+set FKVoice=FKClips[fileFK]
+call StartSound(FKVoice)
+call DisplayTimedTextToForce(bj_FORCE_ALL_PLAYERS,I2R(IMaxBJ(5,secondsFK)),colorFK+labelFK+"|r  "+FunLine[lineFK])
+call FunFloat(FunKing[sideFK],colorFK+FunLine[lineFK]+"|r")
+endfunction
+
+function FKObserve takes integer sideFK returns nothing
+local integer laneFK=4*sideFK
+if FunLeaks[laneFK]+FunLeaks[laneFK+2]>0 and not FKLeaked[sideFK] and FunTime>=FKReady[sideFK] then
+set FKLeaked[sideFK]=true
+call FKOffer(sideFK,3)
+endif
+if FunCrowd[sideFK]>=10 then
+call FKOnce(sideFK,5)
+endif
+if FunAtKing[laneFK]>0 and FunAtKing[laneFK+2]>0 then
+call FKOnce(sideFK,8)
+endif
+if FunHits[sideFK]>0 then
+if not FKHit[sideFK] and FunTime>=FKReady[sideFK] then
+set FKHit[sideFK]=true
+call FKOffer(sideFK,12)
+endif
+if FunLow[sideFK]<=20 then
+call FKOnce(sideFK,13)
+endif
+if FunLow[sideFK]<=10 then
+call FKOnce(sideFK,14)
+endif
+endif
+endfunction
+
+function FKSave takes integer sideFK returns nothing
+if FunOn and FunBattle then
+call FKOnce(sideFK,15)
+endif
+endfunction
+
+function FKTick takes nothing returns nothing
+local integer sideFK=FKTurn
+if not FunOn then
+return
+endif
+if FunBattle then
+call FKObserve(0)
+call FKObserve(1)
+endif
+if FunTime<FunVoiceUntil then
+return
+endif
+call FKStop()
+if FKPriority[FKPending[1-sideFK]]>FKPriority[FKPending[sideFK]] then
+set sideFK=1-sideFK
+endif
+if FKPending[sideFK]!=0 then
+call FKPlay(sideFK)
+endif
+endfunction
+
+function FKStart takes nothing returns nothing
+// Drop stale battle comments, never a warning just dispatched for this wave.
+local integer sideFK=0
+loop
+exitwhen sideFK>1
+if not (FunWave==10 and FKPending[sideFK]==18) and not (FunWave==1 and FKPending[sideFK]==1) and FKPending[sideFK]!=20 then
+set FKPending[sideFK]=0
+endif
+set sideFK=sideFK+1
+endloop
+endfunction
+
+function FKEnd takes nothing returns nothing
+local integer sideFK=0
+local integer laneFK
+local unit kingFK
+loop
+exitwhen sideFK>1
+set laneFK=sideFK*4
+set kingFK=FunKing[sideFK]
+if FunLeaks[laneFK]+FunLeaks[laneFK+2]==0 then
+set FKClean[sideFK]=FKClean[sideFK]+1
+else
+set FKClean[sideFK]=0
+endif
+if FunOn then
+call FKObserve(sideFK)
+if FKClean[sideFK]>=5 and ModuloInteger(FKClean[sideFK],5)==0 then
+call FKOffer(sideFK,16)
+endif
+if FunFails[laneFK]>=3 or FunFails[laneFK+2]>=3 then
+call FKOffer(sideFK,10)
+endif
+if FunWave==10 and FunHits[sideFK]==0 and FKClean[sideFK]>0 then
+call FKOffer(sideFK,19)
+endif
+if FunHits[sideFK]>0 and GetWidgetLife(kingFK)>.405 and GetWidgetLife(kingFK)*10.<GetUnitState(kingFK,UNIT_STATE_MAX_LIFE) then
+call FKOnce(sideFK,15)
+endif
+endif
+set sideFK=sideFK+1
+endloop
+set kingFK=null
+endfunction
+
+function FKIntro takes nothing returns nothing
+set FKTurn=FunRand(2)
+call FKOffer(0,1)
+call FKOffer(1,1)
+endfunction
+
+function FKTen takes nothing returns nothing
+// A single shared warning. Let the next free speaker deliver it.
+if FunTime>=FKReady[FKTurn] then
+call FKOffer(FKTurn,18)
+else
+call FKOffer(1-FKTurn,18)
+endif
+endfunction
+
+function FKSelect takes nothing returns nothing
+local integer pidFK=GetPlayerId(GetTriggerPlayer())
+local integer sideFK=0
+if not FunOn then
+return
+endif
+if GetTriggerUnit()==FunKing[1] then
+set sideFK=1
+elseif GetTriggerUnit()!=FunKing[0] then
+return
+endif
+if FunTime>FKClickUntil[pidFK] or sideFK!=FKClickSide[pidFK] then
+set FKClickCount[pidFK]=0
+endif
+if FKClickCount[pidFK]==0 then
+set FKClickUntil[pidFK]=FunTime+6
+set FKClickSide[pidFK]=sideFK
+endif
+set FKClickCount[pidFK]=FKClickCount[pidFK]+1
+if FKClickCount[pidFK]>=5 then
+set FKClickCount[pidFK]=0
+call FKOffer(sideFK,20)
+endif
+endfunction
+
+function FKReset takes nothing returns nothing
+local integer pidFK=0
+call FKStop()
+set FunVoiceUntil=0
+set FKPending[0]=0
+set FKPending[1]=0
+loop
+exitwhen pidFK>6
+set FKClickCount[pidFK]=0
+set pidFK=pidFK+2
+endloop
+endfunction
+
+function FKInit takes nothing returns nothing
+local trigger pickFK=CreateTrigger()
+local integer pidFK=0
+local integer fileFK=1
+// Create each clip once, before the first tick. Reuse it for the whole match.
+loop
+exitwhen fileFK>40
+if FunDuration[fileFK]>0 then
+set FKClips[fileFK]=CreateSound("Party\\"+I2S(fileFK)+".mp3",false,false,false,10,10,"")
+call SetSoundDuration(FKClips[fileFK],FunDuration[fileFK])
+call SetSoundChannel(FKClips[fileFK],0)
+call SetSoundVolume(FKClips[fileFK],127)
+endif
+set fileFK=fileFK+1
+endloop
+// Cue, number of alternatives, priority. 100+ bypasses the cooldown.
+call FKCue(1,2,10)
+call FKCue(3,2,20)
+call FKCue(5,3,60)
+call FKCue(8,2,65)
+call FKCue(10,2,50)
+call FKCue(12,1,30)
+call FKCue(13,1,100)
+call FKCue(14,1,110)
+call FKCue(15,1,120)
+call FKCue(16,2,40)
+call FKCue(18,1,80)
+call FKCue(19,1,70)
+call FKCue(20,1,90)
+loop
+exitwhen pidFK>6
+call TriggerRegisterPlayerUnitEvent(pickFK,Player(pidFK),EVENT_PLAYER_UNIT_SELECTED,null)
+set pidFK=pidFK+2
+endloop
+call TriggerAddAction(pickFK,function FKSelect)
+set pickFK=null
+endfunction
+
+// Three independent choices for the prediction, a hit and a miss.
+function FBRow takes integer fbId, integer fbPhase, string fbA, string fbB, string fbC returns nothing
+local integer fbKey=fbId*9+fbPhase*3
+set FBText[fbKey]=fbA
+set FBText[fbKey+1]=fbB
+set FBText[fbKey+2]=fbC
+endfunction
+
+function FBMedal takes integer fbId, string fbLabel, string fbA, string fbB, string fbC, string fbD, string fbE returns nothing
+set FBTitle[fbId]=fbLabel
+set FBComment[fbId*5]=fbA
+set FBComment[fbId*5+1]=fbB
+set FBComment[fbId*5+2]=fbC
+set FBComment[fbId*5+3]=fbD
+set FBComment[fbId*5+4]=fbE
+endfunction
+
+function FBInit takes nothing returns nothing
+set FBPair[0]=2
+set FBPair[2]=0
+set FBPair[4]=6
+set FBPair[6]=4
+call FBRow(1,0,"Снова пропустит. Даже спорить неудобно.","Ещё один прорыв. Коэффициент 1,01.","Калитку опять оставят открытой.")
+call FBRow(1,1,"Вы выиграли полгвоздя. Осталось найти сдачу.","Надёжно, как дыра в заборе.","Ставка сыграла. Защита пока учится.")
+call FBRow(1,2,"Ни одного! Срочно пересчитать!","Оборона починилась. Кто разрешил?","Линия цела. А вот моя репутация…")
+call FBRow(2,0,"На этот раз удержит. Верю в чудеса.","Ставлю последние штаны на чистую линию.","Пропускной пункт наконец закроется.")
+call FBRow(2,1,"Чисто! Штаны остаются при мне.","Прорывов ноль. Поставьте дату на табличке.","Чудо засвидетельствовали трое собутыльников.")
+call FBRow(2,2,"Опять прошли. Мне бы плащ подлиннее.","Зря я слушал этого пророка в таверне.","Надежда умерла у ворот. Вместе с охраной.")
+call FBRow(3,0,"Идеальная серия сегодня прервётся.","В этой стене я вижу трещину.","Сглажу прямо сейчас. Будет прорыв.")
+call FBRow(3,1,"Серия кончилась. Приношу свои соболезнования.","Камень поехал, за ним и кладка.","Работает! Надо открывать лавку проклятий.")
+call FBRow(3,2,"Серия жива. Я чуть-чуть бездомный.","Да кто вас так строиться научил?!","Сглаз отскочил. У меня теперь дёргается глаз.")
+call FBRow(4,0,"Из бойцов до конца не доживёт никто.","К концу волны будет пустой плац.","Всю армию этой линии вынесут вперёд ногами.")
+call FBRow(4,1,"Проверил пульс у всех. Даже у камней.","В строю остался лёгкий сквозняк.","Гробовщик просит передать спасибо.")
+call FBRow(4,2,"Выжившие, выйдите из кадра! Вы мне мешаете.","Кто там шевелится? Мы так не договаривались.","Похороны отменяются. Депозит сгорел.")
+call FBRow(5,0,"По урону обойдёт напарника.","Урона будет больше, чем у соседа по команде.","Перебьёт союзника по урону. На спор.")
+call FBRow(5,1,"Напарник просит реванш на кулаках.","Есть перевес! Мериться закончили.","Молоток! Второй молоток был поменьше.")
+call FBRow(5,2,"Обойти не вышло. Можно теперь обнять.","Ставка мимо. У напарника другие планы.","Кто дал второму такую большую дубину?")
+call FBRow(6,0,"Выдаст вдвое больше урона, чем союзник.","По урону обгонит напарника вдвое или больше.","Ставлю на двойной отрыв от напарника по урону.")
+call FBRow(6,1,"Одна спина на двоих. Крепкая.","Ну всё. Второй может открывать пиво.","Урон в двойном размере. Зарплата обычная.")
+call FBRow(6,2,"Двойного отрыва нет. Делят смену поровну?","Двухкратный перевес не завезли.","Спина отказалась от сверхурочных.")
+call FBRow(7,0,"Запад пропустит больше Востока.","На Западе будет больше прорывов, чем на Востоке.","По числу пропущенных ставлю на Запад. Ничья не в счёт.")
+call FBRow(7,1,"Запад лидирует! Неловкая дисциплина, конечно.","Золотые фонари отлично показывают дорогу врагу.","Солнце садится на Западе. Оборона туда же.")
+call FBRow(7,2,"Запад не вышел вперёд. Слава Свету!","Надо было ставить на закат.","Карту держал вверх ногами. Бывает.")
+call FBRow(8,0,"Хотя бы одному королю сейчас прилетит.","Ставлю на удар по любой из двух корон.","Кто-то из монархов получит в бубен.")
+call FBRow(8,1,"Дзынь! Золото настоящее.","Один из ударов официально коронный.","Погнули. Хорошо, что это не моя голова.")
+call FBRow(8,2,"Обе короны целы. Бюджет конторы треснул.","Оба за целую волну даже не помялись.","Ноль ударов. Ноль уважения к букмекеру.")
+call FBRow(9,0,"Все четверо удержат линии без прорыва.","Ни одна тварь не пройдёт с линии в центр.","На четверых будет ровно ноль пропущенных.")
+call FBRow(9,1,"Ноль на четверых. Хорошо поделили.","Красота. Хоть раз не стыдно за знакомых.","А говорили, у вас тут проходной двор.")
+call FBRow(9,2,"Кто там прошёл?! Вернитесь немедленно!","В бочке мёда обнаружен живой противник.","Чистая волна смыла мои сбережения.")
+call FBRow(10,0,"Хотя бы одна армия поляжет целиком.","Где-нибудь к концу волны не останется ни бойца.","Одна из четырёх армий потеряет всех. Как минимум.")
+call FBRow(10,1,"Минуту молчания. Ладно, хватит.","Стройся! А, ну да…","Морг передал привет и вторую накладную.")
+call FBRow(10,2,"В каждой армии кто-то дышит. Безобразие.","Все вернулись с кем-то. Кто этих учил выживать?","Штатный могильщик ушёл на полставки.")
+call FBRow(11,0,"Удвоит число своих убийств с прошлой волны.","Убьёт минимум вдвое больше, чем в прошлый раз.","Прошлые убийства умножаем на два. Будет не меньше.")
+call FBRow(11,1,"Заказ на оптовую партию выполнен.","Теперь понял, зачем ему две руки.","Двойная норма. Перекур заслужен.")
+call FBRow(11,2,"Не удвоил. А так красиво считали.","С умножением не сложилось.","План провалился на этапе исполнения.")
+call FBRow(12,0,"Уцелеет больше половины армии.","Живых бойцов останется больше, чем павших.","За эту линию спокоен. Большинство бойцов выживет.")
+call FBRow(12,1,"Большинство за жизнь. Единогласно среди выживших.","Медик уже режет огурцы.","Полк слегка помят, но идёт в кабак.")
+call FBRow(12,2,"Большинства нет. Собрание переносится.","Выжить просил хотя бы половину с хвостиком!","Строевой смотр уместился в прихожей.")
+call FBRow(13,0,"На десятой хотя бы один пустит гостей в центр.","На волне с Гринчем кто-нибудь точно пропустит.","Жду хотя бы один прорыв на десятой.")
+call FBRow(13,1,"В центр доставлен незваный подарок.","Праздник к нам приходит. Прямо через фронт.","Под ёлкой следы. Кто опять пустил чужих?")
+call FBRow(13,2,"Ни одного прорыва. Ну вы и душнилы.","Всем четверым по мандарину. В долг.","Коллеги, а где обещанный пиздец?")
+call FBRow(14,0,"Сегодня по лбу получат оба короля.","В этой волне достанется и Западу, и Востоку. По коронам.","Оба монарха вспомнят, зачем им шлемы.")
+call FBRow(14,1,"Вот это стереозвук!","Пострадали оба. Дипломатический паритет.","На редкость дружные побои.")
+call FBRow(14,2,"Двойного звона не услышал.","На обе короны ударов не хватило.","Кто-то избежал побоев. Завидую.")
+call FBRow(15,0,"Снова станет единоличным лидером по убийствам.","Опять убьёт больше каждого из остальных.","Второй раз подряд возглавит счёт убийств без ничьей.")
+call FBRow(15,1,"Остальные трое пока считают на пальцах.","Первое место. Табурет можно не отдавать.","Палач месяца продлевает контракт.")
+call FBRow(15,2,"Единоличного трона больше нет.","Потеснили чемпиона. Подвиньте табурет.","Единоличное лидерство закончилось. Как и мои деньги.")
+call FBMedal(1,"Мясник · убито ","Фартук в стирку.","В фарш.","Очередь за воротами.","Пора точить топор.","Кровь с тебя.")
+call FBMedal(2,"Швейцар · пропущено ","Проходите!","Вход свободный.","Дверь с петель снял.","Добро пожаловать!","Лица знакомые.")
+call FBMedal(3,"Таран · урон ~","Лбом, что ли?","Берегите стены.","Больно даже мне.","Крепость вздрогнула.","Чей это зуб?")
+call FBMedal(4,"Военком · потери ","Призовём ещё.","Каски не выбрасывай.","Сапоги хоть вернули?","Пиши похоронки.","Новеньких полно.")
+call FBMedal(5,"Доктор · выжило суммарно ","Пульс есть.","Выписываю пиво.","Жить будут.","Пациент бодр.","Бинтов хватило.")
+call FBMedal(6,"Стена · чистых волн ","Щелей нет.","Кладка на совесть.","Стукните трижды.","Приходите завтра.","Здесь тупик.")
+call FBMedal(7,"Маньяк · убито за волну ","А с виду тихий.","Алиби есть?","Свидетелей нет.","Без перерыва на обед.","Топор дымится.")
+call FBMedal(8,"Камикадзе · армий потеряно ","Зато дружно.","Я план понял.","Обратно пешком?","Посмертно.","Списать на учения.")
+call FBMedal(9,"Робинзон · один выживший, волн ","Пятница где?","Сам себе отряд.","Лодка на одного.","Обед на одну персону.","Врёт про свидетелей.")
+call FBMedal(10,"Ювелир · волн без потерь ","Ни царапины?","Из витрины не брал?","Тонкая работа.","И мухи целы.","Сдавай по описи.")
+call FBMedal(11,"Опора · удержал один ","Вези аккуратно.","Спина-то цела?","За двоих обидно.","Тащи дальше.","Премия за вредность.")
+call FBMedal(12,"Турникет · волн с одним прорывом ","По одному!","Билет предъявил?","Очередь соблюдена.","Последний без сдачи.","Второй за борт.")
+call FBMedal(13,"Бритва · полармии пало, волн ","Ровно по линейке.","Полцарства твои.","Ни дать ни взять.","Кого округлял?","Братьям поровну.")
+call FBMedal(14,"Завхоз · бойцов суммарно ","Всем по каске.","Форма одна на всех.","Пересчитал дважды.","Чем их кормить?","Тесно у вас.")
+call FBMedal(15,"Свидетель · волн на посту ","Всё видел.","Явка засчитана.","Подпись поставь.","Тоже молодец.","Присмотрелся?")
+endfunction
+
+// Slots 0,2,4,6 use separate blocks of sixteen counters. Reset each five waves.
+function FBTally takes integer fbP returns nothing
+local integer fbBase=fbP*16
+local integer fbSlot=1
+local integer fbLost=FunTotal[fbP]-FunAlive[fbP]
+if ModuloInteger(FunWave,5)==1 then
+loop
+exitwhen fbSlot>15
+set FBScore[fbBase+fbSlot]=0
+set fbSlot=fbSlot+1
+endloop
+endif
+set FBScore[fbBase+1]=FBScore[fbBase+1]+FunKills[fbP]
+set FBScore[fbBase+2]=FBScore[fbBase+2]+FunLeaks[fbP]
+set FBScore[fbBase+3]=FBScore[fbBase+3]+R2I(FunDamage[fbP])
+set FBScore[fbBase+4]=FBScore[fbBase+4]+fbLost
+set FBScore[fbBase+5]=FBScore[fbBase+5]+FunAlive[fbP]
+if FunLeaks[fbP]==0 then
+set FBScore[fbBase+6]=FBScore[fbBase+6]+1
+if FunActive[FBPair[fbP]] and FunLeaks[FBPair[fbP]]>0 then
+set FBScore[fbBase+11]=FBScore[fbBase+11]+1
+endif
+elseif FunLeaks[fbP]==1 then
+set FBScore[fbBase+12]=FBScore[fbBase+12]+1
+endif
+if FunKills[fbP]>FBScore[fbBase+7] then
+set FBScore[fbBase+7]=FunKills[fbP]
+endif
+if FunTotal[fbP]>0 then
+if FunAlive[fbP]==0 then
+set FBScore[fbBase+8]=FBScore[fbBase+8]+1
+elseif FunAlive[fbP]==1 then
+set FBScore[fbBase+9]=FBScore[fbBase+9]+1
+endif
+if fbLost==0 then
+set FBScore[fbBase+10]=FBScore[fbBase+10]+1
+elseif fbLost==FunAlive[fbP] then
+set FBScore[fbBase+13]=FBScore[fbBase+13]+1
+endif
+endif
+set FBScore[fbBase+14]=FBScore[fbBase+14]+FunTotal[fbP]
+set FBScore[fbBase+15]=FBScore[fbBase+15]+1
+endfunction
+
+// Prefer distinct, unusual personal records. Shared leads are allowed.
+// A runner-up with a different title beats an exact repeat. No false first places.
+function FBDecorate takes integer fbP returns string
+local integer fbSlot=1
+local integer fbBest=15
+local integer fbHigh=-1000
+local integer fbRating
+local integer fbRival
+local integer fbValue
+loop
+exitwhen fbSlot>15
+set fbValue=FBScore[fbP*16+fbSlot]
+if fbValue>0 then
+set fbRating=FunRand(10)
+if fbSlot>=8 and fbSlot<=13 then
+set fbRating=fbRating+11
+elseif fbSlot==15 then
+set fbRating=fbRating-150
+endif
+if FBClaimed[fbSlot] then
+set fbRating=fbRating-300
+endif
+set fbRival=0
+loop
+exitwhen fbRival>6
+if fbRival!=fbP and FunActive[fbRival] then
+if FBScore[fbRival*16+fbSlot]>fbValue then
+set fbRating=fbRating-40
+elseif FBScore[fbRival*16+fbSlot]==fbValue then
+set fbRating=fbRating-6
+endif
+endif
+set fbRival=fbRival+2
+endloop
+if fbRating>fbHigh then
+set fbHigh=fbRating
+set fbBest=fbSlot
+endif
+endif
+set fbSlot=fbSlot+1
+endloop
+set FBClaimed[fbBest]=true
+return "|n"+FunName(fbP)+"  |cffffdc80"+FBTitle[fbBest]+I2S(FBScore[fbP*16+fbBest])+"|r  "+FBComment[fbBest*5+FunRand(5)]
+endfunction
+
+function FBPrize takes nothing returns nothing
+local integer fbIdx=1
+local integer fbP=FunRand(4)*2
+local string fbReport="|cffffcc00Королевская премия  ·  Волны "+I2S(FunWave-4)+"–"+I2S(FunWave)+"|r"
+loop
+exitwhen fbIdx>15
+set FBClaimed[fbIdx]=false
+set fbIdx=fbIdx+1
+endloop
+set fbIdx=0
+loop
+exitwhen fbIdx>=4
+if FunActive[fbP] then
+set fbReport=fbReport+FBDecorate(fbP)
+endif
+set fbP=ModuloInteger(fbP+2,8)
+set fbIdx=fbIdx+1
+endloop
+call FunAnnounce(fbReport,12)
+endfunction
+
+function FBReset takes nothing returns nothing
+set FBPending=0
+set FBTarget=0
+endfunction
+
+function FBLeader takes integer fbP returns boolean
+local integer fbOther=0
+loop
+exitwhen fbOther>6
+if fbP!=fbOther and FunKills[fbOther]>=FunKills[fbP] then
+return false
+endif
+set fbOther=fbOther+2
+endloop
+return true
+endfunction
+
+function FBAllHere takes nothing returns boolean
+return FunActive[0] and FunActive[2] and FunActive[4] and FunActive[6]
+endfunction
+
+function FBClean takes nothing returns boolean
+return FunLeaks[0]+FunLeaks[2]+FunLeaks[4]+FunLeaks[6]==0
+endfunction
+
+// Reservoir sample over eligible (scenario, player) pairs. -1 denotes a global bet.
+function FBOffer takes integer fbId, integer fbP returns nothing
+if not FBUsed[fbId] then
+set FBCandidates=FBCandidates+1
+if FunRand(FBCandidates)==0 then
+set FBPending=fbId
+set FBPlayer=fbP
+endif
+endif
+endfunction
+
+function FBMessage takes integer fbPhase returns nothing
+local string fbHeader="|cffffcc00Букмекер  ·  Волна "+I2S(FBTarget)+"|r"
+if fbPhase==1 then
+set fbHeader=fbHeader+"   |cff88ed9bУгадал|r"
+elseif fbPhase==2 then
+set fbHeader=fbHeader+"   |cffff9584Мимо|r"
+endif
+if FBPlayer>=0 then
+set fbHeader=fbHeader+"   "+FunName(FBPlayer)
+endif
+call FunAnnounce(fbHeader+"|n"+FBText[FBPending*9+fbPhase*3+FunRand(3)],7)
+endfunction
+
+function FBForecast takes nothing returns nothing
+local integer fbP=0
+local integer fbMate
+local integer fbNext=FunWave+1
+set FBCandidates=0
+loop
+exitwhen fbP>6
+set fbMate=FBPair[fbP]
+if FunFails[fbP]>=3 then
+call FBOffer(2,fbP)
+elseif FunFails[fbP]==2 then
+call FBOffer(1,fbP)
+endif
+if FunStreak[fbP]>=5 then
+call FBOffer(3,fbP)
+endif
+if FunTotal[fbP]>0 and FunAlive[fbP]*4<=FunTotal[fbP] then
+call FBOffer(4,fbP)
+endif
+if FunDamage[fbP]>0. and FunDamage[fbMate]>0. then
+if FunDamage[fbP]*1.5>=FunDamage[fbMate] and FunDamage[fbMate]*1.5>=FunDamage[fbP] then
+call FBOffer(5,fbP)
+elseif FunDamage[fbP]>=2.*FunDamage[fbMate] then
+call FBOffer(6,fbP)
+endif
+endif
+if FunKills[fbP]>0 and FunKills[fbP]*4<FunKills[fbMate] then
+call FBOffer(11,fbP)
+endif
+if FBHalf[fbP]>=2 then
+call FBOffer(12,fbP)
+endif
+if FBLeader(fbP) then
+call FBOffer(15,fbP)
+endif
+set fbP=fbP+2
+endloop
+if FunLeaks[0]+FunLeaks[2]>0 and FunLeaks[4]+FunLeaks[6]>0 then
+call FBOffer(7,-1)
+endif
+if FBClean() then
+call FBOffer(9,-1)
+endif
+if fbNext==10 then
+call FBOffer(13,-1)
+endif
+if FunHits[0]+FunHits[1]>0 then
+call FBOffer(14,-1)
+endif
+call FBOffer(8,-1)
+call FBOffer(10,-1)
+if FBPending!=0 then
+set FBTarget=fbNext
+set FBUsed[FBPending]=true
+if FBPlayer>=0 then
+set FBOther=FBPair[FBPlayer]
+set FBLastKills=FunKills[FBPlayer]
+endif
+call FBMessage(0)
+endif
+endfunction
+
+function FBWin takes nothing returns boolean
+local integer fbP=FBPlayer
+if FBPending==1 or FBPending==3 then
+return FunLeaks[fbP]>0
+elseif FBPending==2 then
+return FunLeaks[fbP]==0
+elseif FBPending==4 then
+return FunTotal[fbP]>0 and FunAlive[fbP]==0
+elseif FBPending==5 then
+return FunDamage[fbP]>FunDamage[FBOther]
+elseif FBPending==6 then
+return FunDamage[fbP]>0. and FunDamage[fbP]>=2.*FunDamage[FBOther]
+elseif FBPending==7 then
+return FunLeaks[0]+FunLeaks[2]>FunLeaks[4]+FunLeaks[6]
+elseif FBPending==8 then
+return FunHits[0]+FunHits[1]>0
+elseif FBPending==9 then
+return FBClean()
+elseif FBPending==10 then
+set fbP=0
+loop
+exitwhen fbP>6
+if FunTotal[fbP]>0 and FunAlive[fbP]==0 then
+return true
+endif
+set fbP=fbP+2
+endloop
+elseif FBPending==11 then
+return FunKills[fbP]>=2*FBLastKills
+elseif FBPending==12 then
+return FunAlive[fbP]*2>FunTotal[fbP]
+elseif FBPending==13 then
+return not FBClean()
+elseif FBPending==14 then
+return FunHits[0]>0 and FunHits[1]>0
+elseif FBPending==15 then
+return FBLeader(fbP)
+endif
+return false
+endfunction
+
+// Three independent windows. Skip the arena transitions and leave prize waves clear.
+function FBStart takes nothing returns nothing
+if FBWindow[0]==0 then
+set FBWindow[0]=1+FunRand(3)
+set FBWindow[1]=6+FunRand(4)
+set FBWindow[2]=11+FunRand(3)+5*FunRand(2)
+endif
+if not FunOn or FBTarget!=FunWave then
+call FBReset()
+endif
+endfunction
+
+function FBEnd takes nothing returns nothing
+local integer fbP=0
+if FunWave<1 or FunWave>20 or FunWave<=FBLastEnd then
+return
+endif
+set FBLastEnd=FunWave
+loop
+exitwhen fbP>6
+if FunActive[fbP] then
+call FBTally(fbP)
+if FunAlive[fbP]*2>FunTotal[fbP] then
+set FBHalf[fbP]=FBHalf[fbP]+1
+else
+set FBHalf[fbP]=0
+endif
+endif
+set fbP=fbP+2
+endloop
+if FunOn and FBPending!=0 and FBTarget==FunWave and FBAllHere() then
+if FBWin() then
+call FBMessage(1)
+else
+call FBMessage(2)
+endif
+endif
+call FBReset()
+if FunOn then
+if FunWave==5 or FunWave==15 then
+call FBPrize()
+elseif FBAllHere() and (FunWave==FBWindow[0] or FunWave==FBWindow[1] or FunWave==FBWindow[2]) then
+call FBForecast()
+endif
+endif
+endfunction
+
+function FACard takes integer keyFa,string titleFa,string factFa,string firstFa,string secondFa returns nothing
+set FATitle[keyFa]=titleFa
+set FAFact[keyFa]=factFa
+set FARemark[2*keyFa]=firstFa
+set FARemark[2*keyFa+1]=secondFa
+endfunction
+
+function FAInit takes nothing returns nothing
+call FACard(1,"На зарплате","Армия выжила в полном составе. Убийств нет.","За выход платят, за результат не договаривались.","Все расписались в журнале и ушли.")
+call FACard(2,"Один в поле","Линия чиста. В строю остался один боец.","На перекличке ответили хором.","Ему теперь и знамя нести, и в барабан бить.")
+call FACard(3,"Сухая чистка","Все бойцы живы, ни одного прорыва.","После боя даже стирать нечего.","Верните бинты на склад.")
+call FACard(4,"Лишний билетик","С линии прошёл ровно один противник.","Сказал, что он с оркестром.","Уверенно шёл. Видимо, свой.")
+call FACard(5,"Групповая экскурсия","С линии прорвалось не меньше полусотни врагов.","Слева вы видите короля. Можно потрогать.","У кого синий флажок, за мной!")
+call FACard(6,"Тактический слив","Линия пропустила врагов без единого убийства.","Хотели взять живыми. Всех.","Противника заманили. Ждём второй пункт плана.")
+call FACard(7,"Последнее слово","Бойцов не осталось, прорывов тоже.","Победителей наградят по месту захоронения.","Линию сдали по акту. Пустую.")
+call FACard(8,"До последнего","В бой шло минимум десять. Вернулся один.","На всех одна каска. Угадали, кому выдать.","Сейчас ему всё это хоронить.")
+call FACard(9,"За одного битого","За волну больше ста убийств.","Кузнец сменил три точила.","Зарубки на топоре пошли вторым слоем.")
+call FACard(10,"Пятилетка","Пять волн подряд без прорыва.","У короля заросла тропинка к аптечке.","Стражу уволили. Поставили табличку.")
+call FACard(11,"Гостеприимство","Третья волна с прорывом подряд.","В замке уже держат гостевые тапки.","Дальше они сами. Дорогу знают.")
+call FACard(12,"Перезагрузка","Чистая линия после серии прорывов.","Нашли вторую кнопку мыши.","Советник перестал орать. Помогло.")
+call FACard(13,"Сглазили","Прорыв после пяти чистых волн или больше.","Ну кто сказал «изи»?","Успели выбить на щите «непобедимый».")
+call FACard(14,"Батя в здании","Урона как минимум в пять раз больше, чем у напарника.","Второй игрок нужен был, чтобы создать лобби.","Кого в следующий раз берём на ручки?")
+call FACard(15,"Семейный подряд","С напарником поровну убийств, у каждого не меньше десяти.","Маму слушались. Всё пополам.","Делили по-братски. На удивление честно.")
+call FACard(16,"Субботник","Хотя бы вдвое больше убийств, чем у напарника, пока тот пропускал.","Подмёл и у соседей.","Сосед передаёт спасибо и ещё одну пачку.")
+call FACard(17,"Локальная сеть","Своя линия чиста, у напарника не меньше двадцати прорывов.","Протяни руку. Он рядом сидит.","Проверь, у него монитор включён?")
+call FACard(18,"Два сапога","Обе линии пропустили поровну.","И кто из вас у кого списывал?","Вместе тренировались. Видно.")
+call FACard(19,"Пополам","Выжила ровно половина армии.","Чётные номера, шаг вперёд. Отлично, идите домой.","Вторую половину запишем в отпуск.")
+call FACard(20,"Минус один","Из всей армии погиб ровно один боец.","Он за пивом. Мы его не ждём.","Отошёл на минутку. Минутка оказалась последней.")
+call FACard(21,"Метроном","Две волны подряд одно и то же число убийств.","Норма есть норма.","Остальных добивать только за сверхурочные.")
+call FACard(22,"День сурка","Вторую волну подряд с линии проходит столько же врагов.","Да это те же самые!","Господа, вы повтор смотрите?")
+call FACard(23,"Работа над ошибками","После массового прорыва линия удержана.","На этот раз постройки поставили с нужной стороны.","Поразительный эффект от фразы «соберись, блять».")
+call FACard(24,"Экспресс-доставка","Крупный засыл отправлен, своя линия удержана.","Курьер уже у двери. В замке погас свет.","Номер отправления выжжен на воротах.")
+call FACard(25,"Размен","Крупный засыл отправлен, своя линия пропустила врагов.","По дороге встретились, поздоровались.","Им от нас, нам от них. С наступающим!")
+call FACard(26,"Дружба закончилась","Особо крупная отправка за одну волну.","До игры вас было четверо друзей.","Победитель идёт за пивом. Проигравший меняет пароль от вайфая.")
+call FACard(27,"Крепкий орешек","На десятой волне нет прорывов, выжило больше половины армии.","Подарки возвращены отправителю.","Ёлку оставляем до мая.")
+call FACard(28,"Гринч, вернись","На десятой волне не осталось ни одного бойца.","Тут ещё гирлянду забыли забрать.","А можно в следующем году опять мандарины?")
+call FACard(29,"Ветеран","Десятая чистая волна подряд.","Король забыл, как выглядит меч.","Наследник начал нервничать.")
+call FACard(30,"Дедовщина","На поздней волне линия устояла силами пяти бойцов или меньше.","Новичков не брали. И так тесно.","За весь отряд расписался сержант.")
+call FACard(31,"Держи моё пиво","Прорыв с линии, король выжил с помощью экстренного лечения.","Кружку держит лекарь.","В следующий раз сначала позови врача.")
+call FACard(32,"Охрана отменяется","Прорыв с линии, король получил не меньше двадцати ударов.","Король попросил заменить вас дверью.","За вредность королю выдали молоко.")
+call FACard(33,"Тыл работает","С линии ушло не меньше десяти врагов, до удара по королю дело не дошло.","Центр записал вас в должники.","Лекарь спрятал коньяк обратно.")
+call FACard(34,"Много нас","Выставлено не меньше двадцати бойцов, линия удержана.","Пока всех пересчитали, бой кончился.","Сержант охрип на перекличке.")
+call FACard(35,"Возвращенцы","После полного разгрома выжили все бойцы.","Смерть попросила выходной.","В этот раз сразу ушли с похорон.")
+// Hidden encounters share the announcement slot. Only one can appear per match.
+call FACard(36,"Костяной кубик","Шестая волна. Шесть убийств. Шесть прорывов.","А вот это уже зря.","Кто поставил алтарь вверх ногами?")
+call FACard(37,"Карета подана","На двенадцатой волне уцелело ровно двенадцать бойцов из двенадцати.","Кучер просит вернуть мышей.","Через минуту всё это станет тыквой.")
+call FACard(38,"Местный ответ","Семь бойцов на седьмой волне, выжил один, линия устояла.","Шестеро одного не ждали. А зря.","Самый маленький гном дожил до титров.")
+call FACard(39,"Последний вагон","У обоих напарников по одному выжившему. Обе линии чисты.","Обнимитесь, мужики.","Сфоткайтесь. Остальные моргнули.")
+call FACard(40,"Дыра в заборе","Третий прорыв подряд, с линии снова прошёл ровно один.","Проверьте калитку.","У него проездной, что ли?")
+call FACard(41,"Сорок два","Дважды подряд ровно сорок два убийства.","Осталось вспомнить вопрос.","Полотенце выдают у выхода.")
+set FACaption[1]="А где все?"
+set FACaption[2]="Царапина."
+set FACaption[3]="Я просто стоял."
+set FACaption[4]="Нас что, весь гарнизон?"
+set FACaption[5]="Я его почти догнал!"
+set FACaption[6]="Вот это мы наваляли!"
+set FACaption[7]="Дайте автограф на щите."
+set FACaption[8]="Где мой выходной?"
+set FACaption[9]="Носки в подарок, серьёзно?"
+set FACaption[10]="На том свете обед."
+set FACaption[11]="Закрыто на похороны."
+set FACaption[12]="Выходите по одному!"
+set FACaption[13]="Кто последний к лекарю?"
+set FACaption[14]="Всё, я в домике."
+set FACaption[15]="На этот раз повезло."
+endfunction
+
+// Reservoir sampling among qualifying player/card pairs of the best rank.
+// Distribute ordinary reveals across the game, leaving space for the late waves.
+function FAOffer takes integer keyFa,integer pidFa,integer rankFa,boolean matchFa returns nothing
+if not matchFa or FASeen[keyFa] or rankFa<FARank then
+return
+endif
+if keyFa>35 then
+if FAHidden then
+return
+endif
+elseif FAWins>=6 or FunWave<FAWins*3+1 then
+return
+endif
+if rankFa>FARank then
+set FATies=0
+set FARank=rankFa
+endif
+set FATies=FATies+1
+if FunRand(FATies)==0 then
+set FAId=keyFa
+set FAOwner=pidFa
+endif
+endfunction
+
+function FACheck takes integer pidFa,integer mateFa,integer sideFa,boolean prevFa returns nothing
+local integer mobFa=FunLeaks[pidFa]
+local integer killsFa=FunKills[pidFa]
+local integer liveFa=FunAlive[pidFa]
+local integer armyFa=FunTotal[pidFa]
+local integer sentFa=FunSent[pidFa]
+local boolean cleanFa=mobFa==0
+local boolean fullFa=armyFa==liveFa and armyFa>0
+call FAOffer(1,pidFa,3,fullFa and killsFa==0)
+call FAOffer(2,pidFa,2,armyFa>=3 and liveFa==1 and cleanFa)
+call FAOffer(3,pidFa,1,fullFa and armyFa>=4 and cleanFa)
+call FAOffer(4,pidFa,2,mobFa==1)
+call FAOffer(5,pidFa,2,mobFa>=50)
+call FAOffer(6,pidFa,3,killsFa==0 and not cleanFa)
+call FAOffer(7,pidFa,3,armyFa>0 and liveFa==0 and cleanFa)
+call FAOffer(8,pidFa,3,armyFa>=10 and liveFa==1)
+call FAOffer(9,pidFa,1,killsFa>100)
+call FAOffer(10,pidFa,2,FunStreak[pidFa]==5)
+call FAOffer(11,pidFa,2,FunFails[pidFa]==3)
+if prevFa then
+call FAOffer(12,pidFa,2,cleanFa and FAPrevFails[pidFa]>=2)
+call FAOffer(13,pidFa,3,not cleanFa and FAPrevStreak[pidFa]>=5)
+call FAOffer(21,pidFa,2,killsFa>=10 and killsFa==FAPrevKills[pidFa])
+call FAOffer(22,pidFa,2,mobFa>0 and mobFa==FAPrevLeaks[pidFa])
+call FAOffer(23,pidFa,3,cleanFa and FAPrevLeaks[pidFa]>=20)
+call FAOffer(35,pidFa,3,fullFa and FAPrevLost[pidFa])
+call FAOffer(40,pidFa,4,FunFails[pidFa]==3 and mobFa==1 and FAPrevLeaks[pidFa]==1)
+call FAOffer(41,pidFa,4,killsFa==42 and FAPrevKills[pidFa]==42)
+endif
+if FunActive[mateFa] then
+call FAOffer(14,pidFa,2,FunDamage[mateFa]>0. and FunDamage[pidFa]>=5.*FunDamage[mateFa])
+call FAOffer(15,pidFa,2,killsFa>=10 and FunKills[mateFa]==killsFa)
+call FAOffer(16,pidFa,1,FunLeaks[mateFa]>0 and FunKills[mateFa]>0 and killsFa>=2*FunKills[mateFa])
+call FAOffer(17,pidFa,1,cleanFa and FunLeaks[mateFa]>=20)
+call FAOffer(18,pidFa,2,mobFa>0 and mobFa==FunLeaks[mateFa])
+call FAOffer(39,pidFa,4,liveFa==1 and armyFa>=3 and cleanFa and FunAlive[mateFa]==1 and FunTotal[mateFa]>=3 and FunLeaks[mateFa]==0)
+endif
+call FAOffer(19,pidFa,1,armyFa>=4 and 2*liveFa==armyFa)
+call FAOffer(20,pidFa,1,armyFa>=5 and liveFa==armyFa-1)
+call FAOffer(24,pidFa,1,sentFa>=500 and cleanFa)
+call FAOffer(25,pidFa,1,sentFa>=500 and not cleanFa)
+call FAOffer(26,pidFa,3,sentFa>=1500)
+call FAOffer(27,pidFa,3,FunWave==10 and cleanFa and 2*liveFa>armyFa)
+call FAOffer(28,pidFa,3,FunWave==10 and armyFa>0 and liveFa==0)
+call FAOffer(29,pidFa,3,FunStreak[pidFa]==10)
+call FAOffer(30,pidFa,3,FunWave>=11 and armyFa>0 and armyFa<=5 and cleanFa)
+call FAOffer(31,pidFa,3,not cleanFa and FunSaves[sideFa]>0)
+call FAOffer(32,pidFa,2,not cleanFa and FunHits[sideFa]>=20)
+call FAOffer(33,pidFa,2,mobFa>=10 and FunHits[sideFa]==0)
+call FAOffer(34,pidFa,1,cleanFa and armyFa>=20)
+call FAOffer(36,pidFa,4,FunWave==6 and killsFa==6 and mobFa==6)
+call FAOffer(37,pidFa,4,FunWave==12 and armyFa==12 and fullFa)
+call FAOffer(38,pidFa,4,FunWave==7 and armyFa==7 and liveFa==1 and cleanFa)
+set FAPrevKills[pidFa]=killsFa
+set FAPrevLeaks[pidFa]=mobFa
+set FAPrevStreak[pidFa]=FunStreak[pidFa]
+set FAPrevFails[pidFa]=FunFails[pidFa]
+set FAPrevLost[pidFa]=armyFa>0 and liveFa==0
+endfunction
+
+// One 15% roll per lane with an eligible scene. Only one caption wins a tie.
+function FAScene takes integer pidFa returns nothing
+local integer keyFa=0
+local integer liveFa=FunAlive[pidFa]
+local integer armyFa=FunTotal[pidFa]
+local integer mobFa=FunLeaks[pidFa]
+local unit actorFa=FunSample[pidFa]
+if armyFa>1 and liveFa==1 then
+set keyFa=1
+elseif actorFa!=null and GetUnitLifePercent(actorFa)<=5. then
+set keyFa=2
+elseif armyFa>0 and armyFa==liveFa and FunKills[pidFa]==0 then
+set keyFa=3
+elseif armyFa>=20 then
+set keyFa=4
+elseif mobFa==1 then
+set keyFa=5
+elseif FunKills[pidFa]>100 then
+set keyFa=6
+elseif FunStreak[pidFa]>=5 then
+set keyFa=7
+elseif FunFails[pidFa]>=2 then
+set keyFa=8
+elseif FunWave==10 then
+set keyFa=9
+elseif armyFa>=8 and liveFa==0 then
+set keyFa=10
+elseif armyFa>0 and liveFa==0 then
+set keyFa=11
+elseif mobFa>=10 then
+set keyFa=12
+elseif 2*liveFa<armyFa then
+set keyFa=13
+elseif liveFa==armyFa and armyFa>0 then
+set keyFa=14
+elseif mobFa==0 and liveFa>0 then
+set keyFa=15
+endif
+if keyFa>0 and not FAShown[keyFa] and FunRand(100)<15 then
+set FAFloatTies=FAFloatTies+1
+if FunRand(FAFloatTies)==0 then
+set FAFloatId=keyFa
+set FAFloatPid=pidFa
+endif
+endif
+set actorFa=null
+endfunction
+
+function FAEnd takes nothing returns nothing
+local integer pidFa=0
+local integer mateFa
+local unit targetFa=null
+local string labelFa="Достижение"
+if not FunOn or FunWave<=FALastRound then
+return
+endif
+set FAId=0
+set FARank=0
+set FAFloatId=0
+set FAFloatTies=0
+loop
+exitwhen pidFa>6
+if FunActive[pidFa] then
+set mateFa=pidFa+2
+if ModuloInteger(pidFa,4)==2 then
+set mateFa=pidFa-2
+endif
+call FACheck(pidFa,mateFa,pidFa/4,FALastRound>0 and FunWave==FALastRound+1)
+call FAScene(pidFa)
+endif
+set pidFa=pidFa+2
+endloop
+set FALastRound=FunWave
+if FAFloatId>0 then
+set targetFa=FunSample[FAFloatPid]
+if targetFa==null or GetUnitTypeId(targetFa)==0 or GetWidgetLife(targetFa)<=.405 then
+set targetFa=WC[FAFloatPid+1]
+endif
+if targetFa!=null and GetUnitTypeId(targetFa)!=0 then
+set FAShown[FAFloatId]=true
+call FunFloat(targetFa,"|cffb4e8ff"+FACaption[FAFloatId]+"|r")
+endif
+set targetFa=null
+endif
+if FAId>0 then
+set FASeen[FAId]=true
+if FAId>35 then
+set FAHidden=true
+set labelFa="Секрет раскрыт"
+else
+set FAWins=FAWins+1
+endif
+call FunAnnounce("|cffffcc00"+labelFa+"   «"+FATitle[FAId]+"»|r   "+FunName(FAOwner)+"|n"+FAFact[FAId]+"|n|cffbbbbbb"+FARemark[2*FAId+FunRand(2)]+"|r",7)
+endif
+endfunction
+
+// Count each unit once at the middle and once at the throne. Never change its data.
+function FunCross takes nothing returns nothing
+local unit mobFun=GetEnteringUnit()
+local integer seatFun=GetUnitUserData(mobFun)-1
+if FunBattle and seatFun>=0 and seatFun<=6 and IsUnitInGroup(mobFun,XA) and not IsUnitInGroup(mobFun,FunCrossed) then
+call GroupAddUnit(FunCrossed,mobFun)
+set FunLeaks[seatFun]=FunLeaks[seatFun]+1
+endif
+set mobFun=null
+endfunction
+
+function FunReach takes nothing returns nothing
+local unit mobFun=GetTriggerUnit()
+local integer seatFun=GetUnitUserData(mobFun)-1
+local integer sideFun=seatFun/4
+if FunBattle and seatFun>=0 and seatFun<=6 and IsUnitInGroup(mobFun,XA) and not IsUnitInGroup(mobFun,FunReached) then
+call GroupAddUnit(FunReached,mobFun)
+set FunAtKing[seatFun]=FunAtKing[seatFun]+1
+set FunCrowd[sideFun]=FunCrowd[sideFun]+1
+endif
+set mobFun=null
+endfunction
+
+function FunHit takes nothing returns nothing
+local integer sideFun=0
+local unit kingFun=GetTriggerUnit()
+local real damageFun=GetEventDamage()
+if FunBattle and damageFun>0. then
+if kingFun==RKing then
+set sideFun=1
+endif
+set FunHits[sideFun]=FunHits[sideFun]+1
+// EVENT_UNIT_DAMAGED runs before HP are subtracted.
+set FunLow[sideFun]=IMinBJ(FunLow[sideFun],R2I(100.*RMaxBJ(0.,GetWidgetLife(kingFun)-damageFun)/GetUnitState(kingFun,UNIT_STATE_MAX_LIFE)+.9999))
+endif
+set kingFun=null
+endfunction
+
+function FunSave takes integer sideFun returns nothing
+if FunBattle then
+set FunSaves[sideFun]=FunSaves[sideFun]+1
+call FKSave(sideFun)
+endif
+endfunction
+
+// In classic, only direct damage from the player's combat copies is credited.
+// Next instead reads its existing per-copy counters and summon attribution.
+function FunStrike takes nothing returns nothing
+local unit sourceFun=GetEventDamageSource()
+local integer seatFun=GetUnitUserData(sourceFun)-1
+if GetEventDamage()>0. and seatFun>=0 and seatFun<=6 and IsUnitInGroup(sourceFun,FunFighters) then
+set FunDamage[seatFun]=FunDamage[seatFun]+RMinBJ(GetEventDamage(),GetWidgetLife(GetTriggerUnit()))
+endif
+set sourceFun=null
+endfunction
+
+function FunEnemy takes unit mobFun returns nothing
+if FunMeter!=null then
+call TriggerRegisterUnitEvent(FunMeter,mobFun,EVENT_UNIT_DAMAGED)
+endif
+endfunction
+
+function FunSpawn takes unit actorFun returns nothing
+local integer slotFun=GetUnitUserData(actorFun)-1
+if FunBattle and not FunNext and slotFun>=0 and slotFun<=6 then
+set FunTotal[slotFun]=FunTotal[slotFun]+1
+call GroupAddUnit(FunFighters,actorFun)
+endif
+endfunction
+
+function FunSurvivor takes nothing returns nothing
+local unit actorFun=GetEnumUnit()
+local integer slotFun=GetUnitUserData(actorFun)-1
+if slotFun>=0 and slotFun<=6 and GetWidgetLife(actorFun)>.405 and not IsUnitType(actorFun,UNIT_TYPE_DEAD) then
+set FunAlive[slotFun]=FunAlive[slotFun]+1
+set FunSample[slotFun]=actorFun
+endif
+set actorFun=null
+endfunction
+
+function FunResetKings takes nothing returns nothing
+local integer slotFun=0
+set FunWave=Now_Level
+set FunBattle=true
+loop
+exitwhen slotFun>1
+set FunHits[slotFun]=0
+set FunCrowd[slotFun]=0
+set FunSaves[slotFun]=0
+set FunLow[slotFun]=100
+set slotFun=slotFun+1
+endloop
+call FKStart()
+endfunction
+
+// The final waves run continuously with no per-wave statistics settlement.
+function FunFinal takes nothing returns nothing
+local integer slotFun=0
+call GroupClear(FunCrossed)
+call GroupClear(FunReached)
+loop
+exitwhen slotFun>6
+set FunLeaks[slotFun]=0
+set FunAtKing[slotFun]=0
+set slotFun=slotFun+2
+endloop
+call FunResetKings()
+endfunction
+
+function FunStart takes nothing returns nothing
+local integer slotFun=0
+if FunBattle or Now_Level<1 or Now_Level>20 then
+return
+endif
+call FunResetKings()
+loop
+exitwhen slotFun>6
+set FunActive[slotFun]=IsPlayerInForce(Player(slotFun),ZI) and GetPlayerSlotState(Player(slotFun))==PLAYER_SLOT_STATE_PLAYING
+set FunLeaks[slotFun]=0
+set FunAtKing[slotFun]=0
+set FunTotal[slotFun]=0
+set FunAlive[slotFun]=0
+set FunDamage[slotFun]=0.
+set FunKills[slotFun]=Most_Kills[slotFun+1]
+set FunSample[slotFun]=null
+set FunSent[slotFun]=FunBought[slotFun]
+set FunBought[slotFun]=0
+set slotFun=slotFun+2
+endloop
+if not FunNext then
+set FunMeter=CreateTrigger()
+call TriggerAddAction(FunMeter,function FunStrike)
+endif
+call FBStart()
+endfunction
+
+function FunEnd takes nothing returns nothing
+local integer slotFun=0
+if not FunBattle then
+return
+endif
+if FunNext then
+call ExecuteFunc("FunReadNext")
+else
+call DestroyTrigger(FunMeter)
+set FunMeter=null
+call ForGroup(FunFighters,function FunSurvivor)
+call GroupClear(FunFighters)
+endif
+call GroupClear(FunCrossed)
+call GroupClear(FunReached)
+loop
+exitwhen slotFun>6
+set FunActive[slotFun]=FunActive[slotFun] and GetPlayerSlotState(Player(slotFun))==PLAYER_SLOT_STATE_PLAYING
+set FunKills[slotFun]=Most_Kills[slotFun+1]-FunKills[slotFun]
+if FunLeaks[slotFun]>0 then
+set FunStreak[slotFun]=0
+set FunFails[slotFun]=FunFails[slotFun]+1
+else
+set FunFails[slotFun]=0
+set FunStreak[slotFun]=FunStreak[slotFun]+1
+endif
+set slotFun=slotFun+2
+endloop
+call FKEnd()
+set FunBattle=false
+call FBEnd()
+if FunOn then
+call FAEnd()
+endif
+set FunNextText=IMaxBJ(FunNextText,FunTime+6)
+if FunWave==9 then
+set FunTenTime=FunTime+15
+endif
+endfunction
+
+function FunTick takes nothing returns nothing
+local integer slotFun=0
+set FunTime=FunTime+1
+if FunTime==FunIntroTime then
+loop
+exitwhen slotFun>41
+set FunSeed=ModuloInteger(FunSeed*31+RolledUnits[slotFun],44449)
+set slotFun=slotFun+1
+endloop
+call FKIntro()
+endif
+if FunTime==FunTenTime and FunWave==9 then
+call FKTen()
+endif
+call FKTick()
+if FunOn and FunTime>=FunVoiceUntil and FunTime>=FunNextText and FunHead<FunTail then
+set FunHead=FunHead+1
+call DisplayTimedTextToForce(bj_FORCE_ALL_PLAYERS,I2R(FunSeconds[FunHead]),FunText[FunHead])
+call StartSound(FunChime)
+set FunNextText=FunTime+FunSeconds[FunHead]
+endif
+endfunction
+
+function FunSwitch takes nothing returns nothing
+if GetEventPlayerChatString()=="-funoff" then
+set FunOn=false
+call FKReset()
+call FBReset()
+set FunHead=FunTail
+call StopSound(FunChime,false,false)
+call DisplayTimedTextToForce(bj_FORCE_ALL_PLAYERS,4.,"Шутки и голоса королей выключены.")
+else
+set FunOn=true
+call DisplayTimedTextToForce(bj_FORCE_ALL_PLAYERS,4.,"Шутки и голоса королей включены.")
+endif
+endfunction
+
+function FunBoot takes nothing returns nothing
+local trigger crossFun=CreateTrigger()
+local trigger reachFun=CreateTrigger()
+local trigger hitFun=CreateTrigger()
+local trigger chatFun=CreateTrigger()
+local integer sideFun=0
+set FunKing[0]=LKing
+set FunKing[1]=RKing
+set FunCrossed=CreateGroup()
+set FunReached=CreateGroup()
+set FunFighters=CreateGroup()
+set FunChime=CreateSound("Sound\\Interface\\GoodJob.wav",false,false,false,10,10,"DefaultEAXON")
+call SetSoundVolume(FunChime,80)
+call TriggerRegisterEnterRectSimple_FIX(crossFun,PL)
+call TriggerRegisterEnterRectSimple_FIX(crossFun,LK)
+call TriggerAddAction(crossFun,function FunCross)
+loop
+exitwhen sideFun>1
+call TriggerRegisterUnitInRange(reachFun,FunKing[sideFun],900.,null)
+call TriggerRegisterUnitEvent(hitFun,FunKing[sideFun],EVENT_UNIT_DAMAGED)
+set sideFun=sideFun+1
+endloop
+call TriggerAddAction(reachFun,function FunReach)
+call TriggerAddAction(hitFun,function FunHit)
+call TriggerRegisterPlayerChatEvent(chatFun,Player(0),"-funoff",true)
+call TriggerRegisterPlayerChatEvent(chatFun,Player(0),"-funon",true)
+call TriggerAddAction(chatFun,function FunSwitch)
+call FunClips()
+call FKInit()
+call FBInit()
+call FAInit()
+call CreateQuestBJ(2,"Короли и шутки","Оба короля говорят синтезированными голосами. В начале матча шутки включены. Игрок в красном слоте управляет ими для всех. Команды -funoff и -funon выключают и включают голоса и шутки. На бой это не влияет.","ReplaceableTextures\\CommandButtons\\BTNScrollOfTownPortal.blp")
+call TimerStart(CreateTimer(),1.,true,function FunTick)
+set crossFun=null
+set reachFun=null
+set hitFun=null
+set chatFun=null
+endfunction
+// PARTY END
 function F1E takes nothing returns nothing // старт раунда начало start game start round
 local integer j=0
 set Now_Level=Now_Level+1
 set RX=true
+// PARTY BEGIN
+call ExecuteFunc("FunStart")
+// PARTY END
 call ForGroup(SE, function SetUnitPlayerCountClear)
 call ForGroup(SE, function SetUnitPlayerCount)
 if modeCC then
@@ -11183,6 +12542,9 @@ endif
 set G7=.01
 set H7=.01
 set J7=.01
+// PARTY BEGIN
+call ExecuteFunc("FunEnd")
+// PARTY END
 set RX=false
 set BG=false
 set QD=false
@@ -12380,6 +13742,9 @@ call TriggerExecute(OT)
 call TriggerExecute(XT)
 call TriggerExecute(RT)
 set UI=true
+// PARTY BEGIN
+call ExecuteFunc("FunEnd")
+// PARTY END
 set RX=false
 set BG=false
 set CG=false
@@ -12433,6 +13798,9 @@ call TriggerExecute(V9)
 endif
 call DisplayTimedTextToForce(bj_FORCE_ALL_PLAYERS,7.,"|cff7edaffВолна "+I2S(Now_Level+1)+"|r   "+GetObjectName(WV[Now_Level+1])+"   Противников на поле "+I2S(2*QX[Now_Level+1]))
 set Now_Level=Now_Level+1
+// PARTY BEGIN
+call ExecuteFunc("FunFinal")
+// PARTY END
 call ExecuteFunc("N_E")
 call A_V(1.)
 call TriggerExecute(RW)
@@ -13818,6 +15186,9 @@ if Now_Level>=1 and Now_Level<=19 and ((Now_Level==10 and XG==4) or (Now_Level!=
 set FixedChampionUnit[NCE]=u_1
 endif
 call GroupAddUnit(XA,u_1)
+// PARTY BEGIN
+call FunEnemy(u_1)
+// PARTY END
 call GroupAddUnit(MA[NPE],u_1)
 call GroupAddUnit(IG[NCE],u_1)
 call IssuePointOrderByIdLoc(u_1,851983,CO[NCE])
@@ -14269,6 +15640,9 @@ call SetUnitOwner(GetEnumUnit(),Player(14),false)
 endif
 call SetUnitPositionLoc(GetEnumUnit(),EN[1+player_id])
 call GroupAddUnit(XA,GetEnumUnit())
+// PARTY BEGIN
+call FunEnemy(GetEnumUnit())
+// PARTY END
 call GroupAddUnit(MA[1],GetEnumUnit())
 call SetUnitUserData(GetEnumUnit(),1+player_id)
 call GroupAddUnit(IG[1+player_id],GetEnumUnit())
@@ -14285,6 +15659,9 @@ call SetUnitOwner(GetEnumUnit(),Player(14),false)
 endif
 call SetUnitPositionLoc(GetEnumUnit(),EN[1+GetPlayerId(VN[SO])])
 call GroupAddUnit(XA,GetEnumUnit())
+// PARTY BEGIN
+call FunEnemy(GetEnumUnit())
+// PARTY END
 call GroupAddUnit(MA[1],GetEnumUnit())
 call GroupAddUnit(IG[1+GetPlayerId(VN[SO])],GetEnumUnit())
 call IssuePointOrderByIdLoc(GetEnumUnit(),851983,CO[1+GetPlayerId(VN[SO])])
@@ -14309,6 +15686,9 @@ call SetUnitOwner(GetEnumUnit(),Player(15),false)
 endif
 call SetUnitPositionLoc(GetEnumUnit(),EN[1+player_id])
 call GroupAddUnit(XA,GetEnumUnit())
+// PARTY BEGIN
+call FunEnemy(GetEnumUnit())
+// PARTY END
 call GroupAddUnit(MA[2],GetEnumUnit())
 call SetUnitUserData(GetEnumUnit(),1+player_id)
 call GroupAddUnit(IG[1+player_id],GetEnumUnit())
@@ -14325,6 +15705,9 @@ call SetUnitOwner(GetEnumUnit(),Player(15),false)
 endif
 call SetUnitPositionLoc(GetEnumUnit(),EN[1+GetPlayerId(ZA[YA])])
 call GroupAddUnit(XA,GetEnumUnit())
+// PARTY BEGIN
+call FunEnemy(GetEnumUnit())
+// PARTY END
 call GroupAddUnit(MA[2],GetEnumUnit())
 call GroupAddUnit(IG[1+GetPlayerId(ZA[YA])],GetEnumUnit())
 call IssuePointOrderByIdLoc(GetEnumUnit(),851983,CO[1+GetPlayerId(ZA[YA])])
@@ -14859,6 +16242,9 @@ set result_1=1500
 elseif id_1=='h15A' then
 set result_1=1750
 endif
+// PARTY BEGIN
+set FunBought[GetPlayerId(p)]=FunBought[GetPlayerId(p)]+result_1+resultTrash
+// PARTY END
 if result_1==0 then
 call CreateIncomeTexttagTrash(p,resultTrash)
 else
@@ -14917,6 +16303,9 @@ endfunction
 function OnFighterSpawning takes unit spawned, unit bawenka returns nothing
 local integer uid = GetUnitTypeId(spawned)
 local integer hid = GetHandleId(spawned)
+// PARTY BEGIN
+call FunSpawn(spawned)
+// PARTY END
 call SaveReal(HASH_UnitBarahlo, hid, BawenkaHandleID, GetHandleId(bawenka))
 endfunction
 function PXE takes nothing returns nothing //Спавн юнитов перед волной
@@ -19349,6 +20738,11 @@ set AV=AV-1
 endloop
 endif
 endif
+// PARTY BEGIN
+if X6E==1 then
+call FunSave(0)
+endif
+// PARTY END
 set X6E=0
 endif
 if GetTriggerUnit()==RKing and GetEventDamage()+1.>=GetWidgetLife(RKing) then
@@ -19393,6 +20787,11 @@ set NV=NV-1
 endloop
 endif
 endif
+// PARTY BEGIN
+if OXE==1 then
+call FunSave(1)
+endif
+// PARTY END
 set OXE=0
 endif
 endfunction
@@ -25061,6 +26460,9 @@ if lowLCounter>=4 then
 set wk=wk/2.
 endif
 call SetUnitState(LKing,UNIT_STATE_LIFE,wk)
+// PARTY BEGIN
+call FunSave(0)
+// PARTY END
 call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl",LKing,"origin"))
 set lowLCounter=lowLCounter+1
 set LKingHeal=LKingHeal-1
@@ -25163,6 +26565,9 @@ if lowRCounter>=4 then
 set wk=wk/2.
 endif
 call SetUnitState(RKing,UNIT_STATE_LIFE,wk)
+// PARTY BEGIN
+call FunSave(1)
+// PARTY END
 call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl",RKing,"origin"))
 set lowRCounter=lowRCounter+1
 set RKingHeal=RKingHeal-1
@@ -31083,6 +32488,9 @@ set initTrig=null
 //Зона отображения диспела Анархии круг у кунга,
 call AnarchiDispelRing(LKing,900, 24)
 call AnarchiDispelRing(RKing,900, 24)
+// PARTY BEGIN
+call ExecuteFunc("FunBoot")
+// PARTY END
 endfunction
 function InitCustomPlayerSlots takes nothing returns nothing
 call SetPlayerStartLocation(Player(0),0)
@@ -31169,7 +32577,7 @@ call SetPlayerAllianceStateAllyBJ(Player(9),Player(6),true)
 call SetPlayerAllianceStateAllyBJ(Player(9),Player(7),true)
 endfunction
 function config takes nothing returns nothing
-call SetMapName("ExTD v0.3")
+call SetMapName("ExTD v0.4")
 call SetMapDescription("Build your warriors to defend your King vs a horde of menacing enemies.
 Edited by Excellent, OZGame Team, G0mez, HappyGhoul, SPK-S, Zemphyrrian420, DrTema, SLAVA_DROM
 Luna")
