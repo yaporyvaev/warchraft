@@ -49,7 +49,7 @@ function show(i){
  let near=U.filter(v=>v!==u&&v.tier===u.tier&&v.level===u.level&&(v.distance<=200)===(u.distance<=200)).sort((a,b)=>Math.abs(a.gold-u.gold)-Math.abs(b.gold-u.gold)).slice(0,5)
  let txt='<h2>'+esc(u.name)+' · '+u.tower.id+' → '+(f?.id||'—')+'</h2>'+u.path.map(k=>link(by[k])).join(' → ')+'<p>Далее '+(U.filter(v=>v.path.at(-2)===u.tower.id).map(link).join('')||'—')+'</p>Строители · '+esc(u.builders.join(', '))+'　Требования · '+esc(u.requires)
  txt+='<p>Золото / дерево за шаг <b>'+u.step+' / '+u.stepWood+'</b>　Всего <b>'+u.gold+' / '+u.wood+'</b></p>'
- if(hero&&u.level)txt+='<p>Без алтаря <b>'+u.heroGold+' / '+u.heroWood+'</b>　Клавиша '+esc(u.hotkey)+'　Ячейка '+esc(u.slot)+'</p>'+u.auras.map(k=>'<p><b>'+esc(A[k].name)+'</b> · радиус '+esc(A[k].slk.Area1)+'</p>').join('')
+ if(hero&&u.level)txt+='<p>Без алтаря <b>'+u.heroGold+' / '+u.heroWood+'</b>　Клавиша '+esc(u.hotkey)+'　Ячейка '+esc(u.slot)+'</p>'+u.auras.map(k=>'<p><b>'+esc(A[k].name)+'</b> · радиус '+esc(A[k].next?.radius ?? A[k].slk.Area1)+'</p>').join('')
  if(f)txt+='<p>'+esc(f.name)+' · '+u.hp+' HP · '+u.defense+' ('+u.armor+') · мана '+(f.stats.mana0||0)+' / '+(f.stats.manaN||0)+' · скорость '+f.stats.spd+'</p>'+u.attack+' · '+u.low+'–'+u.high+' каждые '+u.interval+' с · дальность '+u.distance+' · <b>'+u.dps+' DPS</b>'+(p?'<p>Изменение за шаг · HP '+(u.hp-p.hp)+' · DPS '+(u.dps-p.dps).toFixed(2)+'</p>':'')
  txt+='<p><i>'+esc(u.checks.join(' · '))+'</i></p>'
  if(near.length)txt+='<p>Ближайшие по золоту на той же ступени с дальностью из той же группы (до 200 или выше)</p>'+near.map(link).join('')

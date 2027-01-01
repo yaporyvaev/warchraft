@@ -1,14 +1,17 @@
 from map import archive,read,close,root
 import re,json,statistics,collections,hashlib
-src=root/'source'
-out=root/'balance'
+import sys
+from pathlib import Path
+next_mode='--next' in sys.argv
+src=root/('build/next/source' if next_mode else 'source')
+out=root/('balance/next' if next_mode else 'balance')
 out.mkdir(exist_ok=True)
-mpq=root/'ExTD v0.1.w3x'
+mpq=Path(sys.argv[2]) if next_mode and len(sys.argv)>2 else root/('ExTD Next v0.1.w3x' if next_mode else 'ExTD v0.1.w3x')
 archive(mpq)
 diff=[]
 def load(n):
  b=(src/n).read_bytes()
- if read(n.replace('/','\\'))!=b:diff.append(n)
+ if (read(n.replace('/','\\')) or b'')!=b:diff.append(n)
  return b.decode('utf-8-sig')
 j=load('scripts/war3map.j')
 misc=load('war3mapMisc.txt')
@@ -111,7 +114,7 @@ for u in units:
   m=re.search(field+r':\s*(-?\d+(?:\.\d+)?)',u['tower']['tip'],re.I)
   if m and u['fighter'] and float(m[1])!=u[key]:u['checks'].append(f'{field}: {m[1]} → {u[key]}')
 digest=hashlib.sha256(mpq.read_bytes()).hexdigest()
-template=(root/'tools/atlas.html').read_text(encoding='utf-8-sig')
+template=(root/'tools/atlas.html').read_text(encoding='utf-8-sig').replace('ExTD v0.1',mpq.stem)
 heroes=[u for u in units if u['path'][0]=='h996']
 units=[u for u in units if u['path'][0]!='h996']
 altar, *heroes=heroes
@@ -127,8 +130,12 @@ for u in heroes:
  u['slot']=t[u['tower']['id']].get('buttonpos')
  u['hotkey']=t[u['tower']['id']].get('hotkey')
  u['points']=int(u['tower']['data'].get('points',0))
- u['auras']=[k for k in u['fighter']['abilities'] if (abilities[k]['slk'] or {}).get('code') in aura_codes]
+ u['auras']=[k for k in u['fighter']['abilities'] if (abilities[k]['slk'] or {}).get('code') in aura_codes or (next_mode and k.startswith('XH') and k[2:].isdigit() and 1<=int(k[2:])<=30)]
  if u['points']!=u['heroGold']:u['checks'].append(f"points {u['points']} · цена без алтаря {u['heroGold']}")
+ if next_mode and u['auras']:
+  from next.heroes import AUROS
+  for key in u['auras']:
+   if key in AUROS:abilities[key]['next']=AUROS[key]
  if not u['auras']:u['checks'].append('Проверь код ауры или её реализацию в JASS')
 for key in branches:
  assert sorted(u['level'] for u in heroes if u['hero']==key)==[1,2,3],key
@@ -147,7 +154,7 @@ from send_atlas import publish_sends
 publish_sends(out,mpq.stem,digest,matrix,template,j,t,profile,ability)
 publish(out,units)
 publish(out/'heroes',heroes,altar)
-guide=['# Герои алтаря ExTD','','[Герои](index.html) · [Данные](atlas.json) · [Обычные бойцы](../index.html)','',
+guide=['# Герои алтаря '+mpq.stem,'','[Герои](index.html) · [Данные](atlas.json) · [Обычные бойцы](../index.html)','',
 'В units лежат только уровни героев. Алтарь записан в altar. step и stepWood означают цену текущего шага, heroGold и heroWood — вложения после постройки алтаря, gold и wood — весь путь. Поле points хранится отдельно и может отличаться. Базовый DPS не учитывает ауры, броню, заклинания и призывы. В auras перечислены распознанные по коду SLK ауры боевой формы. Проверяй также события JASS и описания обеих форм.','',
 '| Герой | Уровень | WE → YE | Шаг, зол. / дер. | Всего с алтарём | HP | DPS | Аура в бою |',
 '|---|---:|---|---|---|---:|---:|---|']
@@ -177,5 +184,7 @@ lines+=['',"""## Как оценивать нового бойца
 
 Для обновления запусти tools/atlas.py из корня проекта через Python из AGENTS.md. Генератор сверяет прочитанные JASS, SLK, TXT с ExTD v0.1.w3x. После изменения версии обнови имя архива. SHA-256 сборки хранится в atlas.json.
 """]
-(out/'README.md').write_text('\n'.join(lines),encoding='utf8')
-
+readme='\n'.join(lines).replace('ExTD v0.1',mpq.stem)
+if next_mode:
+ readme=readme.replace('запусти tools/atlas.py','запусти tools/next/build.py --release').replace('После изменения версии обнови имя архива.','Данные Next проверяются по временной копии build/next/source.')
+(out/'README.md').write_text(readme,encoding='utf8')

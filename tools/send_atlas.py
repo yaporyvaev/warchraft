@@ -8,6 +8,9 @@ def publish_sends(out,version,digest,matrix,template,j,t,profile,ability):
     shops={'h05C':'Базовые','h05D':'Расширенные · закрыты','h0D9':'Расширенные · частично',
            'h0AZ':'Расширенные · без демона','h0B0':'Расширенные · полные',
            'h35D':'Ультра · закрыты','h45D':'Ультра · 1 из 4','ha5D':'Ультра · все'}
+    if version.startswith('ExTD Next'):
+        shops['h45D']='Ультра · 1 из 4 и специалисты'
+        shops['ha5D']='Ультра · 4 из 4 и специалисты'
     counters={}
     body=j.split('function CreateBothIncomeTexttags takes')[1].split('endfunction')[0]
     for cond,key,value in re.findall(r"if (id_1==[^\n]+) then\s+set (resultTrash|result_1)=(\d+)",body):
@@ -61,9 +64,10 @@ def publish_sends(out,version,digest,matrix,template,j,t,profile,ability):
     raw=json.dumps(data,ensure_ascii=False)
     (folder/'atlas.json').write_text(raw,encoding='utf8')
     page=Path(__file__).with_name('send_atlas.html').read_text(encoding='utf-8-sig')
+    page=page.replace('ExTD　/',version+'　/').replace('ExTD · Засыл',version+' · Засыл')
     style=template.split('<style>')[1].split('</style>')[0]
     (folder/'index.html').write_text(page.replace('/*STYLE*/',style).replace('/*DATA*/',raw.replace('</','<\\/')),encoding='utf8')
-    guide=['# Засыл ExTD','','[Каталог](index.html) · [Данные](atlas.json) · [Бойцы](../index.html) · [Герои](../heroes/index.html)','',
+    guide=['# Засыл '+version,'','[Каталог](index.html) · [Данные](atlas.json) · [Бойцы](../index.html) · [Герои](../heroes/index.html)','',
     'Основа отбора — Sellunits восьми вариантов казарм, используемых в NXE, PPE и Change_ALL_Barracks. Положительный stockMax означает наличие запаса в таблице. Проверяй текущую казарму, Requires, таймеры и состояние игрока. Копии без запаса и записи только из счётчика исключены из сравнений. Старые Trains и тестовые магазины не доказывают доступность.',
     '', '## Как меняются казармы','',
     'Указаны значения Now_Level в коде. Базовые h05C создаются в PPE при 1. Начальные WC и WWC — h05D и h35D. При 6 WC меняется на h0D9, при 9 через 6 с на h05D, при 10 на h0B0, при 11 через 6 с на h0AZ. При 12 и выше, кроме 19 и 20, через 10,4 с доход от 360 даёт h0B0 и h45D, от 760 — ha5D вместо h45D. При 19 через 6 с ставятся h05D и h35D. Пропущенная замена не означает сброс. Сверяй момент срабатывания ChangeBarrackTime и переход 20 → 30.',
