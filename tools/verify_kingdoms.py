@@ -1,4 +1,4 @@
-"""Read-only v0.2 regression checks against each line's released v0.1."""
+"""Check both winter releases and the Next v0.3 statistics overlay."""
 from winter_checks import ICONS, SHEETS, terrain, normalize_wave, check_units
 import json
 import re
@@ -14,6 +14,7 @@ BASES = {
 }
 JASS = r'scripts\war3map.j'
 WINTER = 'Winter\\'
+NEXT_WINTER = '629205d06369a4edbb6e641a9d18b977c5f7cddf1e32593740c0b469ee8d4cac'
 
 
 def unpack(path):
@@ -68,7 +69,40 @@ def check_scene(data, script, is_next):
     print(len(models),'models,',len(placements),'placements outside grids and central lanes')
 
 
+def check_catalogs(path, is_next):
+    digest = sha256(path.read_bytes()).hexdigest()
+    folder = root/('balance/next' if is_next else 'balance')
+    for section in ('','heroes','sends'):
+        atlas = json.loads((folder/section/'atlas.json').read_text(encoding='utf8'))
+        assert atlas['version']==path.stem and atlas['sha256']==digest
+    print(path.name, 'catalogs verified', digest)
+
+
+def verify_reports(path):
+    previous = root/'ExTD Next v0.2.w3x'
+    verify(previous)
+    old, new = unpack(previous), unpack(path)
+    assert old.keys() == new.keys()
+    assert {k for k in old if old[k]!=new[k]} == {JASS, 'war3map.w3i'}
+    for before, after in [(previous.read_bytes()[:512], path.read_bytes()[:512]),
+                          (old['war3map.w3i'], new['war3map.w3i'])]:
+        assert after == before.replace(previous.stem.encode(),path.stem.encode())
+    def functions(data):
+        script = data[JASS].decode().replace(path.stem, previous.stem)
+        return dict(re.findall(r'(?ms)^function (\w+) (.*?)^endfunction',script))
+    before, after = functions(old), functions(new)
+    assert before.keys() <= after.keys()
+    assert {k for k in before if before[k]!=after[k]} == {
+        'B5X','NXPick','NXShow','NXRoundStart','NXRoundEnd','NXBoot'}
+    assert all(k.startswith('NX') for k in after.keys()-before.keys())
+    assert f'call SetMapName("{path.stem}")'.encode() in new[JASS]
+    check_scene(new,new[JASS].decode(),True)
+    check_catalogs(path,True)
+
+
 def verify(path):
+    if path.stem == 'ExTD Next v0.3':
+        return verify_reports(path)
     line = path.stem.removesuffix(' v0.2')
     previous = root/(line+' v0.1.w3x')
     assert sha256(previous.read_bytes()).hexdigest() == BASES[line]
@@ -96,13 +130,13 @@ def verify(path):
     assert gameplay(normalize_wave(script)) == gameplay(expected)
     check_scene(new,script,is_next)
     digest = sha256(path.read_bytes()).hexdigest()
-    folder = root/('balance/next' if is_next else 'balance')
-    for section in ('','heroes','sends'):
-        atlas = json.loads((folder/section/'atlas.json').read_text(encoding='utf8'))
-        assert atlas['version']==path.stem and atlas['sha256']==digest
+    if is_next:
+        assert digest == NEXT_WINTER
+    else:
+        check_catalogs(path,False)
     print(path.name, len(new), 'members, verified against',previous.name, digest)
 
 
 if __name__ == '__main__':
-    for selected in sys.argv[1:] or [root/(line+' v0.2.w3x') for line in BASES]:
+    for selected in sys.argv[1:] or [root/'ExTD v0.2.w3x',root/'ExTD Next v0.3.w3x']:
         verify(Path(selected))

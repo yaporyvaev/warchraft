@@ -1,14 +1,14 @@
 # LegionTDx20 3.8.1 NextGen
 
-## ExTD v0.2 и ExTD Next v0.2
+## ExTD v0.2 и ExTD Next v0.3
 
 [Классическая карта](ExTD%20v0.2.w3x) · [Зимнее оформление, модели и сборка обеих карт](docs/winter-v02.md)
 
 [Гринч на десятой волне](CHANGELOG.md#гринч-v02) · [Анимации Гринча](docs/grinch-v02.webp)
 
-### ExTD Next v0.2
+### ExTD Next v0.3
 
-[Карта для LAN-теста](ExTD%20Next%20v0.2.w3x) · [Первый матч и команды](docs/next/test.md) · [Что изменилось](CHANGELOG.md)
+[Карта для LAN-теста](ExTD%20Next%20v0.3.w3x) · [Первый матч и команды](docs/next/test.md) · [Что изменилось](CHANGELOG.md)
 
 [Бойцы](balance/next/index.html) · [Герои](balance/next/heroes/index.html) · [Засыл](balance/next/sends/index.html) · [Подбор моделей](explorer/README.md)
 

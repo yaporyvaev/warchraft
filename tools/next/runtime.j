@@ -28,6 +28,18 @@ integer array NXSurvived
 integer array NXLeaks
 integer array NXLumber
 integer array NXOrder
+boolean NXBoard=false
+texttag array NXTags
+unit array NXSelected
+real array NXCardEnd
+integer NXPageTick=0
+integer array NXPage
+integer array NXPages
+integer array NXKills
+integer array NXGold
+real array NXOut
+real array NXIn
+real array NXHealing
 real array NXDealt
 real array NXTaken
 real array NXRestored
@@ -287,8 +299,35 @@ return 100.*NXDealt[rowNx]/I2R(NXCost[rowNx]*NXCount[rowNx])
 endif
 return NXDealt[rowNx]
 endfunction
+function NXRank takes integer pidNx, integer modeNx returns integer
+local integer rowNx=1
+local integer sizeNx=0
+local integer posNx
+local real valueNx
+loop
+exitwhen rowNx>NXRows
+if NXOwner[rowNx]==pidNx then
+set valueNx=NXMetric(rowNx,modeNx)
+if valueNx>=0. and (modeNx!=2 or valueNx>0.) then
+set sizeNx=sizeNx+1
+set posNx=sizeNx
+loop
+exitwhen posNx<=1 or NXMetric(NXOrder[posNx-1],modeNx)>=valueNx
+set NXOrder[posNx]=NXOrder[posNx-1]
+set posNx=posNx-1
+endloop
+set NXOrder[posNx]=rowNx
+endif
+endif
+set rowNx=rowNx+1
+endloop
+return sizeNx
+endfunction
+
+// Insert reports.j here.
 function NXPick takes nothing returns nothing
 local integer pidNx=GetPlayerId(GetTriggerPlayer())
+call NXCard(pidNx,GetTriggerUnit())
 if GetOwningPlayer(GetTriggerUnit())==GetTriggerPlayer() then
 set NXChoice[pidNx]=GetTriggerUnit()
 else
@@ -334,23 +373,7 @@ set labelNx="Лечение Next"
 elseif modeNx==3 then
 set labelNx="Урон на 100 золота"
 endif
-loop
-exitwhen rowNx>NXRows
-if NXOwner[rowNx]==GetPlayerId(who) then
-set valueNx=NXMetric(rowNx,modeNx)
-if valueNx>=0. and (modeNx!=2 or valueNx>0.) then
-set sizeNx=sizeNx+1
-set posNx=sizeNx
-loop
-exitwhen posNx<=1 or NXMetric(NXOrder[posNx-1],modeNx)>=valueNx
-set NXOrder[posNx]=NXOrder[posNx-1]
-set posNx=posNx-1
-endloop
-set NXOrder[posNx]=rowNx
-endif
-endif
-set rowNx=rowNx+1
-endloop
+set sizeNx=NXRank(GetPlayerId(who),modeNx)
 if sizeNx==0 then
 call DisplayTimedTextToPlayer(who,0.,0.,6.,"За прошлую волну нет записанных данных для этого отчёта.")
 return

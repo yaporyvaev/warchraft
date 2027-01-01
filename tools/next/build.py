@@ -7,7 +7,7 @@ here = Path(__file__).resolve().parent
 sys.path.insert(0,str(here.parent))
 from map import archive, close, read, root, dll, check, c, h
 
-name = 'ExTD Next v0.2'
+name = 'ExTD Next v0.3'
 classic = root/'ExTD v0.2.w3x'
 target = root/(name+'.w3x')
 build = root/'build/next'
