@@ -3,7 +3,7 @@ from hashlib import sha256
 import struct,re,collections
 from winter_checks import SHEETS, terrain, unit_sheet, normalize_wave
 base=root/'ExTD v0.1.w3x'
-target=Path(sys.argv[1]) if len(sys.argv)>1 else root/'ExTD v0.2.w3x'
+target=Path(sys.argv[1]) if len(sys.argv)>1 else root/'ExTD v0.3.w3x'
 if not src.exists():src=root/'BASE.w3x'
 assert sha256(src.read_bytes()).hexdigest()=='41ee26f59724195d3a6b032023afe18f7805e21d2317355a8d0b31ca033ded11'
 archive(base)
@@ -27,7 +27,7 @@ j=read('scripts\\war3map.j').decode('utf8')
 def body(script,n):return re.search('(?ms)^function '+n+' takes .*?^endfunction',script)[0]
 assert j.encode('utf8')==(root/'source/scripts/war3map.j').read_bytes()
 arrays=set(re.findall(r'(?m)^\w+ array (\w+)',j.split('endglobals')[0]))
-for fn in ('CollectPackUnit','ClearPackUnits','ReadPackUnits','CollectWaveBuffs','RefreshWaveOrder','CollectMeridian','DuoInherit'):
+for fn in ('DuoScaleWave','CollectPackUnit','ClearPackUnits','ReadPackUnits','CollectWaveBuffs','RefreshWaveOrder','CollectMeridian','DuoInherit'):
  locals_used=set(re.findall(r'(?m)^\s*local\s+\w+\s+(\w+)',body(j,fn)))
  assert not arrays & locals_used,(fn,arrays & locals_used)
 auto=body(j,'IPX').split('elseif NF==')[0]
@@ -52,9 +52,9 @@ for ext in ('w3i','w3e','wpm','doo'):
  n='war3map.'+ext
  assert read(n)==(root/'source'/n).read_bytes()
 info=read('war3map.w3i')
-assert info[12:].split(b'\0',1)[0]==b'ExTD v0.2'
-assert 'call SetMapName("ExTD v0.2")' in j
-assert target.read_bytes()[8:18]==b'ExTD v0.2\0'
+assert info[12:].split(b'\0',1)[0]==b'ExTD v0.3'
+assert 'call SetMapName("ExTD v0.3")' in j
+assert target.read_bytes()[8:18]==b'ExTD v0.3\0'
 p=info.index(b'Player 1')-20
 assert struct.unpack_from('<I',info,p)==(8,)
 assert struct.unpack_from('<I',target.read_bytes(),22)==(6,)

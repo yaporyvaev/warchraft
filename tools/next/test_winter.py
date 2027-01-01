@@ -8,6 +8,35 @@ from test_reports import translate
 from heroes import Table
 
 
+def check_scaling(j, raw, bal, weap, env):
+    # Exercise both alternating ordinals of each spawn. Rounding applies to
+    # cumulative damage across the team, not to each creep independently.
+    sizes=re.search('set ZX="(.*?)"',j.split('function DIE takes')[1])[1].split(',')
+    kind_names={4:'Quilbeast',5:'Hawk',6:'Rock Golem',7:'Satyr',8:'Acolyte'}
+    bonuses={4:(25,10),5:(35,15),6:(40,18),7:(45,20),8:(50,22)}
+    for wave, token in enumerate(raw,1):
+        kind=bytes.fromhex(token[1:]).decode() if token.startswith('$') else token.strip("'")
+        tier=min((wave-1)//5,6)
+        life,damage=bonuses.get(wave,(50+5*tier,20+5*tier))
+        hp=float(bal.row(kind)[bal.fields['HP']])
+        row=weap.row(kind)
+        base=int(row[weap.fields['dmgplus1']])
+        dice=int(row[weap.fields['dice1']])*(int(row[weap.fields['sides1']])+1)
+        env['DuoDiceTwice'][wave]=int(re.search(rf'set DuoDiceTwice\[{wave}\]=(\d+)',j)[1])
+        assert env['DuoDiceTwice'][wave]==dice, wave
+        total=0
+        for ordinal in range(2*int(sizes[wave])):
+            unit=env['CreateUnit'](10,kind)
+            env['DuoScaleWave'](unit,wave,ordinal)
+            assert unit.hp==unit.cap and math.isclose(unit.hp,hp*(100+life)/100), wave
+            total+=unit.power-base
+            assert total==((ordinal+1)*(2*base+dice)*damage+100)//200, (wave,ordinal)
+        if wave in bonuses:
+            assert f'{wave}. {kind_names[wave]}    +{life}% HP, +{damage}% урона' in j
+    assert len(raw)==35 and sizes[4:9]==['140','105','126','126','100']
+    print('Waves 1–35: HP, damage rounding and early wave tips OK')
+
+
 def test(path):
     j=path.read_text(encoding='utf8')
     nxt='function NXWaveUnit takes' in j
@@ -66,6 +95,7 @@ def test(path):
         env['NX'+key]=defaultdict(lambda:None)
     for fn in ['NYE','NBE','DuoScaleWave']+(['NXWaveUnit','NXTenStep','NXScorch','NXClearRing','NXClearTen'] if nxt else []):
         translate(code,fn,env)
+    check_scaling(j,raw,bal,weap,env)
     for _ in range(18):env['NYE']()
     assert env['NXIndex']==0 and len(env['XA'])==68
     for lane in lanes:
