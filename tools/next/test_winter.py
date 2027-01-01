@@ -95,6 +95,31 @@ def test(path):
         env['NX'+key]=defaultdict(lambda:None)
     for fn in ['NYE','NBE','DuoScaleWave']+(['NXWaveUnit','NXTenStep','NXScorch','NXClearRing','NXClearTen'] if nxt else []):
         translate(code,fn,env)
+    active=set()
+    env.update(PLAYER_SLOT_STATE_PLAYING=1, MAP_CONTROL_USER=1,
+               GetPlayerSlotState=lambda p:int(p in active),
+               GetPlayerController=lambda p:int(p!=5), IsPlayerObserver=lambda p:p==7)
+    translate(code,'EastHasActivePlayer',env)
+    active.update([5,7])
+    spawn=env['NBE']
+    lanes_seen=[]
+    env['NBE']=lambda rect,kind,lane:lanes_seen.append(lane)
+    env['NYE']()
+    assert lanes_seen==[1,3]
+    env.update(NBE=spawn,NXIndex=0)
+    active.add(6)
+    assert env['EastHasActivePlayer']()
+    active.clear()
+    active.add(4)
+    paid=[]
+    env.update(ZI=active,DuoOdd=defaultdict(bool),IsPlayerInForce=lambda p,g:p in g,
+               DuoCredit=lambda p,n,u:paid.append((p,n)))
+    translate(code.replace('amount/2','amount//2'),'DuoReward',env)
+    for _ in range(2): env['DuoReward'](4,5,None)
+    assert paid==[(4,3),(4,2)]
+    active.add(6)
+    env['DuoReward'](4,6,None)
+    assert paid[-2:]==[(4,3),(6,3)]
     check_scaling(j,raw,bal,weap,env)
     for _ in range(18):env['NYE']()
     assert env['NXIndex']==0 and len(env['XA'])==68

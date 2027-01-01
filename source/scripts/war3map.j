@@ -509,6 +509,7 @@ integer VG=0
 integer EG=0
 integer array DuoDiceTwice
 integer XG=0
+boolean waveSpawning=false
 timer OG=null
 group array RG
 group array IG
@@ -5566,6 +5567,9 @@ call GroupEnumUnitsOfPlayer(G8,RSE,T8)
 return G8
 endfunction
 function DuoLaneClear takes integer lane returns boolean
+if waveSpawning then
+return false
+endif
 if lane<=4 then
 return FirstOfGroup(IG[1])==null and FirstOfGroup(IG[3])==null
 endif
@@ -7232,6 +7236,9 @@ local string fx="Abilities\\Spells\\Human\\MassTeleport\\MassTeleportTarget.mdl"
 local unit u2
 local real x_1
 local real y_1
+if Now_Level<=20 then
+return
+endif
 if NOV(H8) or NOV(J8) or NOV(K8) then
 loop
 if FirstOfGroup(IG[i_1+1])==null and DuoLaneClear(i_1+1) and AA[i_1+1] then
@@ -9586,6 +9593,9 @@ endfunction
 function EDX takes nothing returns nothing
 local unit NVE=GetTriggerUnit()
 local integer IQE=GetUnitUserData(NVE)
+if Now_Level<=20 then
+return
+endif
 call GroupAddUnit(OA[IQE],NVE)
 call GroupRemoveUnit(RG[IQE],NVE)
 if BG==false then
@@ -9609,6 +9619,9 @@ function EGX takes nothing returns boolean
 return GetOwningPlayer(GetTriggerUnit())==Player(8)
 endfunction
 function EHX takes nothing returns nothing
+if Now_Level<=20 then
+return
+endif
 call GroupAddUnit(OA[20],GetTriggerUnit())
 endfunction
 function EIX takes nothing returns nothing
@@ -9621,6 +9634,9 @@ function EJX takes nothing returns boolean
 return GetOwningPlayer(GetTriggerUnit())==Player(9)
 endfunction
 function EKX takes nothing returns nothing
+if Now_Level<=20 then
+return
+endif
 call GroupAddUnit(OA[21],GetTriggerUnit())
 endfunction
 function ELX takes nothing returns boolean
@@ -9632,6 +9648,9 @@ endfunction
 function ENX takes nothing returns nothing
 local unit NVE=GetTriggerUnit()
 local integer IQE=GetUnitUserData(NVE)
+if Now_Level<=20 then
+return
+endif
 call GroupAddUnit(OA[IQE],NVE)
 call GroupRemoveUnit(RG[IQE],NVE)
 if BG==false then
@@ -9678,6 +9697,9 @@ call DestroyBoolExpr(IDE)
 return G8
 endfunction
 function ETX takes nothing returns nothing
+if Now_Level<=20 then
+return
+endif
 set BA[20]=IRE(XL,Condition(ref_function_EPX))
 set BA[21]=IRE(OL,Condition(ref_function_EQX))
 set bj_forLoopAIndex=20
@@ -9691,7 +9713,7 @@ else
 set xg=GetRectCenterX(NK)
 set yg=GetRectCenterY(NK)
 endif
-if CountUnitsInGroup(BA[bj_forLoopAIndex])==0 then
+if CountUnitsInGroup(BA[bj_forLoopAIndex])==0 and DuoLaneClear(1+4*(bj_forLoopAIndex-20)) then
 call ForGroup(OA[bj_forLoopAIndex],ref_function_ESX)
 endif
 set bj_forLoopAIndex=bj_forLoopAIndex+1
@@ -9928,6 +9950,7 @@ local group dr_5
 local group dr_6
 local integer I_1=0
 local integer group_units_count=0
+set waveSpawning=true
 call TimerStart(OG,0.14,true,ref_function_NYE) // скорость спавн крип
 //tyteba
 set WAVE_KICK_VALUE[11] = 5000
@@ -10732,21 +10755,17 @@ local integer first=amount/2
 if amount<=0 then
 return
 endif
-if IsPlayerInForce(Player(team),ZI) then
-if IsPlayerInForce(Player(team+2),ZI) then
 if first*2!=amount then
 set DuoOdd[team]=not DuoOdd[team]
 if DuoOdd[team] then
 set first=first+1
 endif
 endif
+if IsPlayerInForce(Player(team),ZI) then
 call DuoCredit(team,first,victim)
-call DuoCredit(team+2,amount-first,victim)
-else
-call DuoCredit(team,amount,victim)
 endif
-elseif IsPlayerInForce(Player(team+2),ZI) then
-call DuoCredit(team+2,amount,victim)
+if IsPlayerInForce(Player(team+2),ZI) then
+call DuoCredit(team+2,amount-first,victim)
 endif
 endfunction
 function FWE takes nothing returns nothing // ФУНКЦИЯ НАГРАДЫ ЗОЛОТА ЗА УБИЙСТВО КРИПОВ
@@ -12219,6 +12238,9 @@ endfunction
 function J5E takes nothing returns nothing
 local group g1=null
 local group g2=null
+if Now_Level<=20 then
+return
+endif
 set DA=false
 call PlaySoundBJ_FIX(ZP)
 call A_V(1.)
@@ -13802,12 +13824,24 @@ call IssuePointOrderByIdLoc(u_1,851983,CO[NCE])
 set u_1=null
 set p_1=null
 endfunction
+function EastHasActivePlayer takes nothing returns boolean
+local integer eastSlot=4
+loop
+exitwhen eastSlot>7
+if GetPlayerSlotState(Player(eastSlot))==PLAYER_SLOT_STATE_PLAYING and GetPlayerController(Player(eastSlot))==MAP_CONTROL_USER and not IsPlayerObserver(Player(eastSlot)) then
+return true
+endif
+set eastSlot=eastSlot+1
+endloop
+return false
+endfunction
 function NYE takes nothing returns nothing // 21 fix фикс 21 волны
 local timer t=GetExpiredTimer()
 local integer c=QX[Now_Level]
 local integer GoldBountyInteger=1
 local integer id_1=WV[Now_Level]
 if XG>=c then
+set waveSpawning=false
 call PauseTimer(t)
 set t=null
 set XG=0
@@ -13821,11 +13855,13 @@ endif
 if IsInGameWhenQEXP[2] then // бирюза
 call NBE(DJ,id_1,3)
 endif
+if EastHasActivePlayer() then
 if IsInGameWhenQEXP[4] then // желт
 call NBE(PJ,id_1,5)
 endif
 if IsInGameWhenQEXP[6] then // зеленый
 call NBE(SJ,id_1,7)
+endif
 endif
 set XG=XG+GoldBountyInteger
 set t=null
@@ -17536,9 +17572,11 @@ else
 if IsUnitInGroup(GetTriggerUnit(),MiddleDefGroup)==false then
 call GroupAddUnit(MiddleDefGroup,GetTriggerUnit())
 endif
+if Now_Level>20 then
 call RWE(-4540.,-1060.)
 call RWE(GetRectCenterX(AK),GetRectCenterY(AK))
 call ForGroup(MiddleDefGroup,ref_function_RTE)
+endif
 endif
 call A_V(.5)
 set Z=Z+1
@@ -17597,9 +17635,11 @@ else
 if IsUnitInGroup(GetTriggerUnit(),P8)==false then
 call GroupAddUnit(P8,GetTriggerUnit())
 endif
+if Now_Level>20 then
 call RWE(4540.,-1060.)
 call RWE(GetRectCenterX(NK),GetRectCenterY(NK))
 call ForGroup(P8,ref_function_RUE)
+endif
 endif
 call A_V(.5)
 set VV=VV+1
@@ -18747,6 +18787,9 @@ endif
 endfunction
 function VKX takes nothing returns nothing
 local boolean vopros
+if Now_Level<=20 then
+return
+endif
 set EE=1+GetPlayerId(GetEnumPlayer())
 if EE/5==0 then
 set vopros=WestForceUnpause
