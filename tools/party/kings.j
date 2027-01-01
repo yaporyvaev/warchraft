@@ -24,11 +24,15 @@ set FKVariants[cueFK]=countFK
 set FKPriority[cueFK]=rankFK
 endfunction
 
-// Share the text bag between both recordings. Draw only when the line plays.
-function FKDraw takes integer cueFK returns integer
+// Keep distinct pairs independent. Rotate shared texts across both speakers.
+function FKDraw takes integer cueFK, integer sideFK returns integer
 local integer sizeFK=FKVariants[cueFK]
-local integer pickFK=cueFK
+local integer pickFK
 local integer leftFK=sizeFK
+if sideFK==1 and cueFK<=4 then
+set cueFK=cueFK+20
+endif
+set pickFK=cueFK
 if sizeFK>1 then
 set pickFK=cueFK+FunRand(sizeFK)
 loop
@@ -49,7 +53,7 @@ endif
 set FKUsed[pickFK]=true
 set FKLast[cueFK]=pickFK
 endif
-return pickFK
+return 1+ModuloInteger(pickFK-1,20)
 endfunction
 
 function FKOffer takes integer sideFK, integer cueFK returns nothing
@@ -76,15 +80,11 @@ endfunction
 
 function FKPlay takes integer sideFK returns nothing
 local integer cueFK=FKPending[sideFK]
-local integer lineFK=FKDraw(cueFK)
-local integer fileFK=lineFK+20*sideFK
+local integer fileFK=FKDraw(cueFK,sideFK)+20*sideFK
 local integer msFK
 local integer secondsFK
 local string colorFK="|cffffce52"
 local string labelFK="Король Запада"
-if lineFK<=5 then
-set fileFK=lineFK
-endif
 set msFK=FunDuration[fileFK]
 set secondsFK=(msFK+1249)/1000
 if sideFK==1 then
@@ -98,8 +98,8 @@ set FKReady[sideFK]=FunTime+30
 set FunVoiceUntil=FunTime+secondsFK
 set FKVoice=FKClips[fileFK]
 call StartSound(FKVoice)
-call DisplayTimedTextToForce(bj_FORCE_ALL_PLAYERS,I2R(IMaxBJ(5,secondsFK)),colorFK+labelFK+"|r  "+FunLine[lineFK])
-call FunFloat(FunKing[sideFK],colorFK+FunLine[lineFK]+"|r")
+call DisplayTimedTextToForce(bj_FORCE_ALL_PLAYERS,I2R(IMaxBJ(5,secondsFK)),colorFK+labelFK+"|r  "+FunLine[fileFK])
+call FunFloat(FunKing[sideFK],colorFK+FunLine[fileFK]+"|r")
 endfunction
 
 function FKObserve takes integer sideFK returns nothing

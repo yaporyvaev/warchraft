@@ -3,7 +3,7 @@ import re
 import sys
 from pathlib import Path
 from types import SimpleNamespace
-from sync import ROOT, FILES, AUDIO, clip_length
+from sync import HERE, ROOT, FILES, AUDIO, clip_length
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'next'))
 from test_reports import translate
@@ -68,6 +68,9 @@ def exercise(path, nxt):
     assert handlers==[(0,'-funoff',True),(0,'-funon',True)]
     assert {i:d for i,d in enumerate(env['NXFunDuration']) if d}=={
         i:clip_length(AUDIO/f'{i}.mp3') for i in FILES}
+    west=(HERE/'lines.txt').read_text(encoding='utf8').splitlines()
+    east=(HERE/'east.txt').read_text(encoding='utf8').splitlines()+west[5:]
+    assert env['NXFunLine'][1:41]==west+east and len(set(west+east))==25
     assert len(set(run('Rand',100) for _ in range(100)))>40
     run('Switch')
     assert not env['NXFunOn'] and env['NXFunHead']==2

@@ -7,7 +7,7 @@ import struct
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 AUDIO = ROOT/'source/Party'
-FILES = [*range(1,21), *range(26,41)]
+FILES = range(1,41)
 BEGIN = '// PARTY BEGIN'
 END = '// PARTY END'
 
@@ -31,12 +31,16 @@ def clip_length(path):
 
 def catalog():
     lines = (HERE/'lines.txt').read_text(encoding='utf8').splitlines()
-    assert len(lines)==20 and len(set(lines))==20
+    east = (HERE/'east.txt').read_text(encoding='utf8').splitlines()
+    assert len(lines)==20 and len(east)==5 and len(set(lines+east))==25
+    lines += east
     assert {p.stem for p in AUDIO.glob('*.mp3')}==set(map(str,FILES))
     init = ['function FunClips takes nothing returns nothing']
     for i, line in enumerate(lines,1):
         assert '"' not in line and '|' not in line
         init.append(f'set FunLine[{i}]="{line}"')
+    for num in range(26,41):
+        init.append(f'set FunLine[{num}]=FunLine[{num-20}]')
     for num in FILES:
         init.append(f'set FunDuration[{num}]={clip_length(AUDIO/f"{num}.mp3")}')
     init.append('endfunction')

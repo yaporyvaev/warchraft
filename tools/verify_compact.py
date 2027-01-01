@@ -4,8 +4,8 @@ import struct,re,collections
 from winter_checks import SHEETS, terrain, unit_sheet, normalize_wave
 from verify_kingdoms import check_party, PARTY_BASE, VOICE_FILES, WAVE_SHA
 base=root/'ExTD v0.1.w3x'
-target=Path(sys.argv[1]) if len(sys.argv)>1 else root/'ExTD v0.4.w3x'
-assert target.stem in ('ExTD v0.3','ExTD v0.4')
+target=Path(sys.argv[1]) if len(sys.argv)>1 else root/'ExTD v0.5.w3x'
+assert target.stem in ('ExTD v0.3','ExTD v0.5')
 party=target.stem in PARTY_BASE
 if party:
  check_party(target,root/(PARTY_BASE[target.stem]+'.w3x'))

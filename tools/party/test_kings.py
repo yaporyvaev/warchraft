@@ -43,7 +43,7 @@ def exercise():
         FunFloat=lambda *args: tags.append(args), UNIT_STATE_MAX_LIFE=1,
         GetWidgetLife=lambda k: 100., GetUnitState=lambda k, t: 100.,
         FunOn=True, FunTime=0, FunBattle=False, FunWave=0,
-        FunKing=[10, 11], FunDuration=[4250]*41, FunLine=list(map(str, range(21))),
+        FunKing=[10, 11], FunDuration=[4250]*41, FunLine=list(map(str, range(41))),
         NXVoiceUntil=0, NXFKTurn=0, NXFKVoice=None,
     )
     for name in re.findall(r'array (NXFK\w+)', script):
@@ -73,9 +73,9 @@ def exercise():
     tick(5)
     assert sounds == [1]
     tick(6)
-    assert sounds == [1,2]
+    assert sounds == [1,21]
     assert 'Запада' in reports[0] and 'Востока' in reports[1]
-    assert tags == [(10, '|cffffce521|r'), (11, '|cff7edaff2|r')]
+    assert tags == [(10, '|cffffce521|r'), (11, '|cff7edaff21|r')]
 
     # Critical thresholds bypass 30 s, with the highest of concurrent events first.
     state.update(FunBattle=True, FunWave=1, FunHits=[1,1], FunLow=[20,9])
@@ -128,8 +128,8 @@ def exercise():
     tick(101)
     tick(106)
     group = [(x-1)%20+1 for x in sounds[-2:]]
-    group.append(run('Draw',5))
-    assert set(group)=={5,6,7} and run('Draw',5)!=group[-1]
+    group.append(run('Draw',5,0))
+    assert set(group)=={5,6,7} and run('Draw',5,0)!=group[-1]
     state.update(FunWave=4, FunAtKing=[1,0,1,0,0,0,0,0])
     run('Start')
     tick(140)
@@ -145,17 +145,21 @@ def exercise():
     tick(211)
     tick(216)
     assert set(sounds[-2:])=={19,39}
-    # Force every combination to verify the two file ranges and shared takes.
+    # Draw a full cycle from each cue on both sides, using the real selector.
     run('Stop')
-    state['NXFKDraw']=lambda cue:cue
     for side in (0,1):
-        for line in range(1,21):
-            state['NXFKPending'][side]=line
-            run('Play',side)
-            assert sounds[-1]==(line+20 if side and line>5 else line)
-            assert reports[-1].endswith('|r  '+str(line))
-            run('Stop')
-    print('King voices: 20 lines, two speakers, priority, cooldown, selection and reset OK')
+        for cue,count in enumerate(state['NXFKVariants']):
+            seen=set()
+            for _ in range(count):
+                state['NXFKPending'][side]=cue
+                run('Play',side)
+                clip=sounds[-1]
+                seen.add(clip)
+                assert tags[-1]==(10+side, ('|cffffce52','|cff7edaff')[side]+str(clip)+'|r')
+                assert reports[-1].endswith('|r  '+str(clip))
+                run('Stop')
+            assert seen==set(range(cue+20*side,cue+20*side+count))
+    print('King voices: 40 clips, two speakers, priority, cooldown, selection and reset OK')
 
 
 if __name__ == '__main__':

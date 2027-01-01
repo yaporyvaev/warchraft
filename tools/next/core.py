@@ -110,7 +110,7 @@ def patch(j,units):
     j=j.replace('\nendglobals\n','\n'+state.split('\nglobals\n')[1]+'endglobals\n',1)
     j=j.replace('function F1E takes ',functions+'\nfunction F1E takes ',1)
     j=j.replace('function main takes ',catalog(units,j)+events+'\nfunction main takes ',1)
-    j=j.replace('ExTD v0.4','ExTD Next v0.5')
+    j=j.replace('ExTD v0.5','ExTD Next v0.6')
     edit('main','set HASH = InitHashtable()', '''if GetPlayerSlotState(Player(3))==PLAYER_SLOT_STATE_PLAYING or GetPlayerSlotState(Player(7))==PLAYER_SLOT_STATE_PLAYING then
 call TimerStart(CreateTimer(),.5,false,function NXSeats)
 return
@@ -203,6 +203,6 @@ def apply(src):
     p=src/'scripts/war3map.j'
     write(p,patch(p.read_text(encoding='utf8'),units))
     p=src/'war3map.w3i'
-    data=p.read_bytes().replace(b'ExTD v0.4',b'ExTD Next v0.5')
+    data=p.read_bytes().replace(b'ExTD v0.5',b'ExTD Next v0.6')
     data=data.replace(b'NEED GAME.DLL 8mb+', '2×2. До старта освободите оба третьих места в командах.'.encode())
     p.write_bytes(data)
