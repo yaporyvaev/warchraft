@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ExTD Next · Hive Workshop</title>
+<link rel="stylesheet" href="style.css">
+<style>
+header a,a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}
+section{max-width:1260px;margin:auto;padding:20px}h1{font-size:38px;margin:12px 0}
+p{margin:8px 0 16px}#tools,#filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+#query{flex:1;min-width:220px;cursor:text}#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.entry,details{background:#141e2b;border:1px solid var(--edge);border-radius:12px;padding:16px;overflow-wrap:anywhere}
+.entry{display:flex;flex-direction:column}.entry p{margin:0 0 12px}.entry h2{font-size:22px}
+.entry .line{margin:0}.entry footer{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.entry button{padding:5px 10px;color:var(--gold)}summary{cursor:pointer;color:var(--gold)}
+textarea{display:block;width:100%;padding:10px;font:inherit;background:#0d121a;border:1px solid #485363;border-radius:6px}
+#note{color:var(--gold)}#pages{justify-content:center}#pages button{margin:10px}
+</style>
+<header><b>✧ ExTD <em>Next</em></b><a href="index.html">Атлас MPQ</a><a href="https://www.hiveworkshop.com/repositories/classic-sd-models.530/" target="_blank" rel="noopener noreferrer">Classic SD Models ↗</a></header>
+<section>
+<h1>Hive Workshop</h1>
+<p>Коллекция ссылок · На странице модели выберите <b>View in 3D</b>. Совместимость с версией 1.26 проверяйте отдельно.</p>
+<details id="add"><summary>Добавить ссылки или перенести коллекцию</summary>
+<p>Скопируйте ссылки или выделенный фрагмент списка моделей Hive и вставьте сюда. Принимаются ссылки на темы /threads/. Перед сохранением уберите лишние строки.</p>
+<textarea id="links" rows="5" placeholder="https://www.hiveworkshop.com/threads/…"></textarea>
+<div id="tools"><button id="save" class="action">Добавить</button><button id="out">Скачать JSON</button><label class="action">Импорт JSON<input hidden id="upload" type="file" accept=".json"></label></div>
+<p>Коллекция хранится в этом браузере. Для другого компьютера сохраните JSON и импортируйте его там. При объединении избранное сохраняется.</p>
+</details>
+<div id="note" role="status"></div>
+<div id="filters"><input type="search" id="query" placeholder="Название, тег, автор или номер темы"><select id="group" aria-label="Раздел"></select><button id="stars">☆ Избранное</button></div>
+<p id="count"></p><div id="list"></div>
+<div class="line" id="pages"><button id="back">←</button><span id="number"></span><button id="forward">→</button></div>
+</section>
+<script src="hive-data.js"></script><script src="hive.js"></script></html>

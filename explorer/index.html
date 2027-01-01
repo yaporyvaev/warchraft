@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ExTD Next · Атлас моделей</title>
+<link rel="stylesheet" href="style.css">
+<header><b>✧ &nbsp; ExTD <em>Next</em></b><span>Атлас моделей</span><small id="source">WARCRAFT III · CLASSIC</small><a class="hiveLink" href="hive.html" target="_blank" rel="noopener">Hive ↗</a></header>
+<section id="welcome">
+<div class="sigil">✧</div><small>КЛАССИЧЕСКАЯ КОЛЛЕКЦИЯ &nbsp; / &nbsp; 1.26a</small>
+<h1>Атлас моделей</h1>
+<p>Архивы Warcraft III · data/</p>
+</section>
+<div id="status" role="status"></div>
+<main hidden>
+<nav><small>КОЛЛЕКЦИЯ</small><div id="types"></div></nav>
+<article>
+<input type="search" placeholder="Поиск по названию, пути или ID" id="search">
+<div class="line"><select id="race"></select><span id="total"></span></div>
+<div id="cards"></div>
+<div class="line"><button id="prev">←</button><span id="page"></span><button id="next">→</button></div>
+</article>
+<aside>
+<div class="line"><div><small id="tag"></small><h2 id="name">Выберите модель</h2></div><button id="compare">Сравнить</button><button id="star" title="Избранное">☆</button></div>
+<div id="stage"><canvas id="view"></canvas><canvas id="icon" hidden></canvas><small id="reference"></small><button id="reset" title="Сбросить камеру">↺</button><span id="hint"></span></div>
+<div id="controls">
+<div class="line"><button id="play">Ⅱ</button><select id="anim" aria-label="Анимация"></select><select id="speed" aria-label="Скорость"><option>0.25</option><option>0.5</option><option selected value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
+<div class="line" id="colors"></div></div>
+<div class="line"><code id="path"></code><button id="copy">Копировать</button></div>
+<div id="info"></div>
+</aside></main>
+<script src="vendor/viewer.min.js"></script><script src="atlas.js"></script></html>
