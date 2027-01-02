@@ -1,6 +1,6 @@
-# Сборка ExTD Next v0.9
+# Сборка ExTD Next v0.10
 
-Запуск из корня репозитория. Сборка использует классическую `ExTD v0.7.w3x` и её `source/`. Правки Next находятся в этой папке. Они применяются к временной копии в `build/next/source/`. Эта копия пересоздаётся при каждом запуске. Редактируйте исходники в `tools/next/`.
+Запуск из корня репозитория. Сборка использует классическую `ExTD v0.8.w3x` и её `source/`. Правки Next находятся в этой папке. Они применяются к временной копии в `build/next/source/`. Эта копия пересоздаётся при каждом запуске. Редактируйте исходники в `tools/next/`.
 
 [Зимнее оформление, сборка классики и проверка обеих карт](../../docs/winter-v02.md). Общие модели поступают из классики. Четыре козырька Военного совета добавляет `council.py`.
 
@@ -18,11 +18,11 @@
 
 ~~~sh
 python3 tools/next/build.py
-python3 tools/next/verify_assets.py "build/next/ExTD Next v0.9.w3x"
+python3 tools/next/verify_assets.py "build/next/ExTD Next v0.10.w3x"
 python3 tools/next/build.py --release
 python3 tools/next/verify.py
 python3 tools/verify_kingdoms.py
-python3 tools/next/verify_assets.py "ExTD Next v0.9.w3x"
+python3 tools/next/verify_assets.py "ExTD Next v0.10.w3x"
 ~~~
 
 В режиме проверки карта остаётся в `build/next/`. Ключ `--release` помещает проверенный файл в корень проекта, а предыдущий отличающийся архив Next сохраняет под прежним именем в `archive/Next-<дата и время>/`. Классическая карта остаётся без изменений. Справочники в `balance/next/` отражают последнюю генерацию Next. После контрольной сборки с новыми параметрами их хеш будет отличаться от лежащего в корне предыдущего релиза, пока не выполнена сборка с `--release`.
@@ -31,7 +31,7 @@ python3 tools/next/verify_assets.py "ExTD Next v0.9.w3x"
 
 ## Проверка лобби
 
-При каждой сборке [test_lobby.py](test_lobby.py) проверяет длину строковых констант в байтах UTF-8, выполняет `config` с подменой функций движка, сверяет места и команды с `war3map.w3i` и перебирает 64 варианта занятости мест. Для отдельного запуска после сборки выполните `python3 tools/next/test_lobby.py build/next/source/scripts/war3map.j "ExTD Next v0.9"`.
+При каждой сборке [test_lobby.py](test_lobby.py) проверяет длину строковых констант в байтах UTF-8, выполняет `config` с подменой функций движка, сверяет места и команды с `war3map.w3i` и перебирает 64 варианта занятости мест. Для отдельного запуска после сборки выполните `python3 tools/next/test_lobby.py build/next/source/scripts/war3map.j "ExTD Next v0.10"`.
 
 Для старого клиента оставляйте максимум 1 023 байта на одну строковую константу. Длинные тексты разделяйте по абзацам через `"первая часть\n"+"вторая часть"`. Сборщик дополнительно включает `+checkstringlength`, `+checklongnames`, `+checkstringhash`, `+nomodulooperator` и `+filter` в pjass. Создание сетевой игры проверяется [отдельно в клиенте](../../docs/next/test.md#создание-лобби).
 

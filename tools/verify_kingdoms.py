@@ -309,11 +309,56 @@ def check_line_breaks(path):
     print(path.name, len(new), 'members,', count, 'JASS line breaks, gameplay and TXT unchanged')
 
 
+GOLD_BASE = {
+    'ExTD v0.8': ('ExTD v0.7', '21d211c4dc3a52b4c32e20dd59c8beb843eb841b50086e8427a8ac0d79464a30'),
+    'ExTD Next v0.10': ('ExTD Next v0.9', 'e78f7a1a7b18cda25bfee2211eb5d31358358617ee951382270a883e13df5174'),
+}
+
+
+def check_gold(path):
+    name, digest = GOLD_BASE[path.stem]
+    previous = root/(name+'.w3x')
+    assert sha256(previous.read_bytes()).hexdigest() == digest
+    old, new = unpack(previous), unpack(path)
+    assert old.keys() == new.keys() and path.stat().st_size <= 8*1024*1024
+    assert {k for k in old if old[k]!=new[k]} == {JASS, 'war3map.w3i'}
+    def renamed(data):
+        return data.replace(name.encode(), path.stem.encode())
+    assert path.read_bytes()[:512] == renamed(previous.read_bytes()[:512])[:512]
+    assert new['war3map.w3i'] == renamed(old['war3map.w3i'])
+
+    # Read the per-player divisors from the original 4v4 archive, in FWE branch order.
+    archive(root/'BASE.w3x')
+    try:
+        original = read(JASS).decode().split('function FWE takes')[1].split('endfunction')[0]
+    finally:
+        close()
+    payouts = re.findall(r'(?m)^call SetPlayerState\( Player\(([04])\).*?Nagrada / (\d)', original)
+    assert [team for team,_ in payouts] == list('44444440000000')
+    branches = iter(payouts)
+    def restore_share(match):
+        team, divisor = next(branches)
+        assert match[1] == team and int(match[2]) * int(divisor) == 4
+        share = 'Nagrada' if divisor=='1' else f'(Nagrada/{divisor})'
+        return f'call DuoReward({team},{share}*2,TriggerUnit)'
+    expected, count = re.subn(r'call DuoReward\(([04]),Nagrada\*([124]),TriggerUnit\)',
+                              restore_share, renamed(old[JASS]).decode())
+    assert count == len(payouts)
+    script = new[JASS].decode()
+    assert script.count('call CreateQuestBJ(2,"Золото за прорывы",') == 1
+    script = re.sub(r'(?m)^(?:call CreateQuestBJ\(2,"Золото за прорывы",|// BASE rounds down ).*\n', '', script)
+    assert script == expected
+    print(path.name, len(new), 'members, 14 king payouts match BASE, other gameplay unchanged')
+
+
 def verify(path):
+    if path.stem in GOLD_BASE:
+        verify(root/(GOLD_BASE[path.stem][0]+'.w3x'))
+        check_gold(path)
+        return check_catalogs(path, path.stem.startswith('ExTD Next'))
     if path.stem in LINE_BASE:
         verify(root/(LINE_BASE[path.stem][0]+'.w3x'))
-        check_line_breaks(path)
-        return check_catalogs(path, path.stem.startswith('ExTD Next'))
+        return check_line_breaks(path)
     if path.stem == 'ExTD Next v0.8':
         return check_next_help(path)
     if path.stem in WAVE_BASE:
@@ -371,5 +416,5 @@ def verify(path):
 
 
 if __name__ == '__main__':
-    for selected in sys.argv[1:] or [root/(name+'.w3x') for name in LINE_BASE]:
+    for selected in sys.argv[1:] or [root/(name+'.w3x') for name in GOLD_BASE]:
         verify(Path(selected))

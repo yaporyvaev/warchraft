@@ -2,13 +2,15 @@ from map import *
 from hashlib import sha256
 import struct,re,collections
 from winter_checks import SHEETS, terrain, unit_sheet, normalize_wave
-from verify_kingdoms import check_line_breaks, check_party, check_base_waves, WAVE_BASE, PARTY_BASE, VOICE_FILES, WAVE_SHA
+from verify_kingdoms import check_gold, check_line_breaks, check_party, check_base_waves, WAVE_BASE, PARTY_BASE, VOICE_FILES, WAVE_SHA
 base=root/'ExTD v0.1.w3x'
-target=Path(sys.argv[1]) if len(sys.argv)>1 else root/'ExTD v0.7.w3x'
-assert target.stem in ('ExTD v0.3','ExTD v0.5','ExTD v0.6','ExTD v0.7')
-current=target.stem=='ExTD v0.7'
-party=current or target.stem in WAVE_BASE or target.stem in PARTY_BASE
+target=Path(sys.argv[1]) if len(sys.argv)>1 else root/'ExTD v0.8.w3x'
+assert target.stem in ('ExTD v0.3','ExTD v0.5','ExTD v0.6','ExTD v0.7','ExTD v0.8')
+current=target.stem=='ExTD v0.8'
+party=current or target.stem=='ExTD v0.7' or target.stem in WAVE_BASE or target.stem in PARTY_BASE
 if current:
+ check_gold(target)
+elif target.stem=='ExTD v0.7':
  check_line_breaks(target)
 elif target.stem in WAVE_BASE:
  check_base_waves(target)
