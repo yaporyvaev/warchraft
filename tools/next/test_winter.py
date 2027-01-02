@@ -8,33 +8,38 @@ from test_reports import translate
 from heroes import Table
 
 
-def check_scaling(j, raw, bal, weap, env):
-    # Exercise both alternating ordinals of each spawn. Rounding applies to
-    # cumulative damage across the team, not to each creep independently.
+def check_waves(j, raw, env):
+    assert 'DuoScaleWave' not in j and 'DuoDiceTwice' not in j
+    assert j.count('call TimerStart(OG,0.18,true,ref_function_NYE)')==1
+    assert '0,18 с' in j and '140 Quilbeast по 200 HP' in j
     sizes=re.search('set ZX="(.*?)"',j.split('function DIE takes')[1])[1].split(',')
-    kind_names={4:'Quilbeast',5:'Hawk',6:'Rock Golem',7:'Satyr',8:'Acolyte'}
-    bonuses={4:(25,10),5:(35,15),6:(40,18),7:(45,20),8:(50,22)}
-    for wave, token in enumerate(raw,1):
-        kind=bytes.fromhex(token[1:]).decode() if token.startswith('$') else token.strip("'")
-        tier=min((wave-1)//5,6)
-        life,damage=bonuses.get(wave,(50+5*tier,20+5*tier))
-        hp=float(bal.row(kind)[bal.fields['HP']])
-        row=weap.row(kind)
-        base=int(row[weap.fields['dmgplus1']])
-        dice=int(row[weap.fields['dice1']])*(int(row[weap.fields['sides1']])+1)
-        env['DuoDiceTwice'][wave]=int(re.search(rf'set DuoDiceTwice\[{wave}\]=(\d+)',j)[1])
-        assert env['DuoDiceTwice'][wave]==dice, wave
-        total=0
-        for ordinal in range(2*int(sizes[wave])):
-            unit=env['CreateUnit'](10,kind)
-            env['DuoScaleWave'](unit,wave,ordinal)
-            assert unit.hp==unit.cap and math.isclose(unit.hp,hp*(100+life)/100), wave
-            total+=unit.power-base
-            assert total==((ordinal+1)*(2*base+dice)*damage+100)//200, (wave,ordinal)
-        if wave in bonuses:
-            assert f'{wave}. {kind_names[wave]}    +{life}% HP, +{damage}% урона' in j
     assert len(raw)==35 and sizes[4:9]==['140','105','126','126','100']
-    print('Waves 1–35: HP, damage rounding and early wave tips OK')
+    for wave, token in enumerate(raw,1):
+        if wave==10:  # Tested separately with both rosters and the morph controller.
+            continue
+        kind=bytes.fromhex(token[1:]).decode() if token.startswith('$') else token.strip("'")
+        size=int(sizes[wave])
+        env['WV'][wave]=kind
+        env['QX'][wave]=size
+        env['Now_Level']=wave
+        original=env['CreateUnit'](10,kind)
+        for _ in range(size):
+            env['NYE']()
+        assert env['NXIndex']==size
+        env['NYE']()
+        assert env['NXIndex']==0 and len(env['XA'])==4*size
+        for lane, line in env['IG'].items():
+            assert len(line)==size
+            for unit in line:
+                assert unit.lane==lane and unit.kind==kind
+                assert unit.hp==unit.cap==original.hp and unit.power==original.power, wave
+            assert env['FixedChampionUnit'][lane] is (line[34] if wave<=19 else None)
+            line.clear()
+        for group in [env['XA'],*env['MA'].values(),env['FunMeter']]:
+            if group is not None:
+                group.clear()
+    env['Now_Level']=10
+    print('Waves 1–9 and 11–35: actual spawns, lane sizes, champions and unmodified stats OK')
 
 
 def test(path):
@@ -44,7 +49,6 @@ def test(path):
     code=re.sub(r'//[^\n]*','',j)
     code=re.sub(r'\bXG\b','NXIndex',code)
     code=code.replace('returns nothing \n','returns nothing\n')
-    code=code.replace('(wave-1)/5','(wave-1)//5').replace('/200','//200')
     raw=re.findall(r"(?m)^set WV\[EE\]=(\S+)",j)
     assert raw[9]=="'HWgr'"
     size=int(re.search('set ZX="(.*?)"',j.split('function DIE takes')[1])[1].split(',')[10])
@@ -78,7 +82,7 @@ def test(path):
         FixedChampionUnit=candidates,GroupAddUnit=list.append,IssuePointOrderByIdLoc=noop,
         CO=table,MA={1:[],2:[]},XA=[],IG={l:[] for l in lanes},GetExpiredTimer=noop,PauseTimer=noop,
         IsInGameWhenQEXP={l-1:True for l in lanes},Call_Champion_Function=lambda:calls.append(candidates.copy()),
-        DuoDiceTwice={10:int(re.search(r'set DuoDiceTwice\[10\]=(\d+)',j)[1])},GetUnitBaseDamage=lambda u:u.power,
+        GetUnitAbilityLevel=lambda u,code:0,GetUnitBaseDamage=lambda u:u.power,
         SetUnitBaseDamage=prop('power'),SetUnitMaxLife=prop('cap'),SetUnitState=lambda u,k,v:setattr(u,'hp',v),
         GetUnitState=lambda u,k:u.cap,UNIT_STATE_MAX_LIFE=1,UNIT_STATE_LIFE=0,SetWidgetLife=prop('hp'),
         GetWidgetLife=lambda u:u.hp,SetUnitUserData=prop('lane'),SetUnitScale=prop('scale'),
@@ -96,7 +100,7 @@ def test(path):
     observed=[]
     env.update(FunMeter=None if nxt else observed, EVENT_UNIT_DAMAGED=1,
                TriggerRegisterUnitEvent=lambda meter,unit,event:meter.append(unit))
-    for fn in ['FunEnemy','NYE','NBE','DuoScaleWave']+(['NXWaveUnit','NXTenStep','NXScorch','NXClearRing','NXClearTen'] if nxt else []):
+    for fn in ['FunEnemy','NYE','NBE']+(['NXWaveUnit','NXTenStep','NXScorch','NXClearRing','NXClearTen'] if nxt else []):
         translate(code,fn,env)
     active=set()
     env.update(PLAYER_SLOT_STATE_PLAYING=1, MAP_CONTROL_USER=1,
@@ -123,7 +127,7 @@ def test(path):
     active.add(6)
     env['DuoReward'](4,6,None)
     assert paid[-2:]==[(4,3),(6,3)]
-    check_scaling(j,raw,bal,weap,env)
+    check_waves(j,raw,env)
     for _ in range(18):env['NYE']()
     assert env['NXIndex']==0 and len(env['XA'])==68
     assert observed==([] if nxt else env['XA'])
@@ -131,7 +135,10 @@ def test(path):
         line=env['IG'][lane]
         assert len(line)==17 and candidates[lane] is line[4]
         assert [u.kind for u in line]==['HWgr' if not nxt or i==4 else 'HXsh' for i in range(17)]
-        assert math.isclose(sum(u.hp for u in line),4375*17*1.55)
+        assert math.isclose(sum(u.hp for u in line),4375*17)
+        for i, unit in enumerate(line):
+            expected=(18375,370) if i==4 else (3500,164)
+            assert (unit.hp,unit.power)==(expected if nxt else (4375,180))
         if nxt:
             assert calls==[candidates] and line[4].ability=='AXdm' and line[4].scale==1.55
             assert all(u.scale==.66 for u in line if u.kind=='HXsh')

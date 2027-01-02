@@ -37,13 +37,15 @@ def lobby():
 def wave():
     for line in ['set WV[','set QX[','set UV[','set ZX=','set VO=']:
         assert [x for x in j.splitlines() if x.startswith(line)]==[x for x in prior.splitlines() if x.startswith(line)]
-    for fn in ('DuoReward','DuoScaleWave','UnitTeleportInArena','K1E','KPE','RefreshWaveOrder'):
+    for fn in ('DuoReward','Y9E','UnitTeleportInArena','K1E','KPE','RefreshWaveOrder'):
         assert body(fn)==body(fn,prior),fn
     for field in ('ZX','VO'):
         items=re.search('set '+field+'="(.*?)"',body('DIE'))[1].split(',')
         assert int(items[10])==dict(ZX=17,VO=30)[field]
     assert 'Now_Level==10 and XG!=4' in body('NBE')
-    assert body('NBE').index('call DuoScaleWave')<body('NBE').index('call NXWaveUnit')
+    assert 'DuoScaleWave' not in j and 'DuoDiceTwice' not in j
+    assert 'call TimerStart(OG,0.18,true,ref_function_NYE)' in body('N_E')
+    assert body('NBE').index('set u_1=CreateUnit')<body('NBE').index('call NXWaveUnit')
     assert "set id_1='HXsh'" in body('NBE') and 'set FixedChampionUnit[NCE]=u_1' in body('NBE')
     assert 'if j==0 then\ncall SetUnitBaseDamage(BHE,GetUnitBaseDamage(BHE)+120)' in body('Call_Champion_Function')
     assert '750.' not in body('Z1E') and 'GetUnitBaseDamage(uu_1)-120' in body('Z1E')
@@ -76,7 +78,7 @@ def wave():
     shadow=float(cell('unitbalance','HXsh','HP'))
     factor=float(re.search(r'UNIT_STATE_MAX_LIFE\)\*([\d.]+)',body('NXWaveUnit'))[1])
     assert abs(hp*17-(16*shadow+factor*hp))<.01
-    print('Wave 10 · raw HP per lane after DuoScale',hp*17*1.55,'· nominal bounty',17*30)
+    print('Wave 10 · raw HP per lane before champion',hp*17,'· nominal bounty',17*30)
 
 def pipeline():
     for fn in ('F1E','J_E'):
@@ -115,7 +117,7 @@ def pipeline():
 def catalogs(digest):
     for sub in ('','heroes','sends'):
         data=atlas(sub)
-        assert data['sha256']==digest and data['version']=='ExTD Next v0.6'
+        assert data['sha256']==digest and data['version']=='ExTD Next v0.7'
         assert digest in (root/'balance/next'/sub/'index.html').read_text(encoding='utf8')
     prices={raw:int(cost) for raw,cost in re.findall(r"SaveInteger\(NXPrices,-1,'(\w{4})',(\d+)\)",body('NXCatalog'))}
     for obj in atlas('')['units']+atlas('heroes')['units']:
@@ -139,4 +141,4 @@ if __name__=='__main__':
     fighters.verify(src)
     council.verify(src)
     heroes_verify.verify(src)
-    catalogs(sha256(Path(sys.argv[1] if len(sys.argv)>1 else root/'ExTD Next v0.6.w3x').read_bytes()).hexdigest())
+    catalogs(sha256(Path(sys.argv[1] if len(sys.argv)>1 else root/'ExTD Next v0.7.w3x').read_bytes()).hexdigest())

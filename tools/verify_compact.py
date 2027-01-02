@@ -2,12 +2,15 @@ from map import *
 from hashlib import sha256
 import struct,re,collections
 from winter_checks import SHEETS, terrain, unit_sheet, normalize_wave
-from verify_kingdoms import check_party, PARTY_BASE, VOICE_FILES, WAVE_SHA
+from verify_kingdoms import check_party, check_base_waves, WAVE_BASE, PARTY_BASE, VOICE_FILES, WAVE_SHA
 base=root/'ExTD v0.1.w3x'
-target=Path(sys.argv[1]) if len(sys.argv)>1 else root/'ExTD v0.5.w3x'
-assert target.stem in ('ExTD v0.3','ExTD v0.5')
-party=target.stem in PARTY_BASE
-if party:
+target=Path(sys.argv[1]) if len(sys.argv)>1 else root/'ExTD v0.6.w3x'
+assert target.stem in ('ExTD v0.3','ExTD v0.5','ExTD v0.6')
+current=target.stem in WAVE_BASE
+party=current or target.stem in PARTY_BASE
+if current:
+ check_base_waves(target)
+elif party:
  check_party(target,root/(PARTY_BASE[target.stem]+'.w3x'))
 else:
  assert sha256(target.read_bytes()).hexdigest()==WAVE_SHA[target.stem]
@@ -32,9 +35,9 @@ terrain(original_tiles,read("war3map.w3e"))
 for n,d in hashes.items():assert sha256(read(n)).digest()==d,n
 j=read('scripts\\war3map.j').decode('utf8')
 def body(script,n):return re.search('(?ms)^function '+n+' takes .*?^endfunction',script)[0]
-if party:assert j.encode('utf8')==(root/'source/scripts/war3map.j').read_bytes()
+if current:assert j.encode('utf8')==(root/'source/scripts/war3map.j').read_bytes()
 arrays=set(re.findall(r'(?m)^\w+ array (\w+)',j.split('endglobals')[0]))
-for fn in ('DuoScaleWave','CollectPackUnit','ClearPackUnits','ReadPackUnits','CollectWaveBuffs','RefreshWaveOrder','CollectMeridian','DuoInherit'):
+for fn in ('NBE','NYE','Y9E','CollectPackUnit','ClearPackUnits','ReadPackUnits','CollectWaveBuffs','RefreshWaveOrder','CollectMeridian','DuoInherit'):
  locals_used=set(re.findall(r'(?m)^\s*local\s+\w+\s+(\w+)',body(j,fn)))
  assert not arrays & locals_used,(fn,arrays & locals_used)
 auto=body(j,'IPX').split('elseif NF==')[0]
@@ -57,7 +60,7 @@ for n in ('XM','OM','RM','IM','JM','KM','MM','PM'):
  assert next(l for l in previous.splitlines() if l.startswith('set '+n+'=Rect(')) in j
 for ext in ('w3i','w3e','wpm','doo'):
  n='war3map.'+ext
- if party or ext!='w3i':assert read(n)==(root/'source'/n).read_bytes()
+ if current or ext!='w3i':assert read(n)==(root/'source'/n).read_bytes()
 info=read('war3map.w3i')
 assert info[12:].split(b'\0',1)[0]==target.stem.encode()
 assert f'call SetMapName("{target.stem}")' in j

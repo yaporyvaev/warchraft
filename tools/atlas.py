@@ -6,7 +6,7 @@ next_mode='--next' in sys.argv
 src=root/('build/next/source' if next_mode else 'source')
 out=root/('balance/next' if next_mode else 'balance')
 out.mkdir(exist_ok=True)
-mpq=Path(sys.argv[2]) if next_mode and len(sys.argv)>2 else root/('ExTD Next v0.6.w3x' if next_mode else 'ExTD v0.5.w3x')
+mpq=Path(sys.argv[2]) if next_mode and len(sys.argv)>2 else root/('ExTD Next v0.7.w3x' if next_mode else 'ExTD v0.6.w3x')
 archive(mpq)
 diff=[]
 def load(n):
