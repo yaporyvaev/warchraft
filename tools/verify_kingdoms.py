@@ -263,11 +263,37 @@ def check_base_waves(path):
     print(path.name, len(new), 'members, 35 wave definitions and final respawn match BASE')
 
 
+def check_next_help(path):
+    previous = root/'ExTD Next v0.7.w3x'
+    assert sha256(previous.read_bytes()).hexdigest() == 'd7317313be7821403e49dc641a0ca90c477aa3ec7e5d81fd5f4ae5dd82e86951'
+    verify(previous)
+    old, new = unpack(previous), unpack(path)
+    assert old.keys() == new.keys() and path.stat().st_size <= 8*1024*1024
+    assert {k for k in old if old[k]!=new[k]} == {JASS, 'war3map.w3i'}
+    def renamed(data):
+        return data.replace(previous.stem.encode(),path.stem.encode())
+    assert path.read_bytes()[:512] == renamed(previous.read_bytes()[:512])
+    assert new['war3map.w3i'] == renamed(old['war3map.w3i'])
+    # Join only the two F9 descriptions and compare every script byte to v0.7.
+    script = new[JASS].decode()
+    pattern = r'(?m)^call CreateQuestBJ\(2,"ExTD Next [^"]+","([^"]+)"\+"([^"]+)",'
+    parts = re.findall(pattern, script)
+    assert [(len(a.encode()),len(b.encode())) for a,b in parts] == [(433,630),(442,664)]
+    joined = re.sub(pattern, lambda m: m[0].replace('"+"',''), script)
+    assert joined.encode() == renamed(old[JASS])
+    print(path.name, len(new), 'members, F9 text and gameplay match', previous.name)
+    check_catalogs(path, True)
+
+
 def verify(path):
+    if path.stem == 'ExTD Next v0.8':
+        return check_next_help(path)
     if path.stem in WAVE_BASE:
         verify(root/(WAVE_BASE[path.stem]+'.w3x'))
         check_base_waves(path)
-        return check_catalogs(path, path.stem.startswith('ExTD Next'))
+        if path.stem == 'ExTD v0.6':
+            check_catalogs(path, False)
+        return
     if path.stem in FIRST_PARTY:
         previous = root/(FIRST_PARTY[path.stem]+'.w3x')
         verify(previous)
@@ -319,5 +345,5 @@ def verify(path):
 
 
 if __name__ == '__main__':
-    for selected in sys.argv[1:] or [root/(name+'.w3x') for name in WAVE_BASE]:
+    for selected in sys.argv[1:] or [root/'ExTD v0.6.w3x', root/'ExTD Next v0.8.w3x']:
         verify(Path(selected))

@@ -7,7 +7,7 @@ here = Path(__file__).resolve().parent
 sys.path.insert(0,str(here.parent))
 from map import archive, close, read, root, dll, check, c, h
 
-name = 'ExTD Next v0.7'
+name = 'ExTD Next v0.8'
 classic = root/'ExTD v0.6.w3x'
 target = root/(name+'.w3x')
 build = root/'build/next'
@@ -32,7 +32,9 @@ def baseline():
 def compile_jass():
     program=os.getenv('PJASS') or shutil.which('pjass') or str(here.parent/'pjass.exe')
     def parse(script):
-        cmd=[program,'tools/common.clean.j','tools/Blizzard.clean.j',str(script)]
+        cmd=[program,'tools/common.clean.j','tools/Blizzard.clean.j',
+             '+checkstringlength','+checklongnames','+checkstringhash',
+             '+nomodulooperator','+filter',str(script)]
         result=subprocess.run(cmd,cwd=root,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
         output=result.stdout.decode('utf8','replace')
         if result.returncode or 'Parse successful' not in output:
@@ -87,6 +89,7 @@ def run():
     shutil.copyfile(root/'tools/compact.imp',src/'war3map.imp')
     for module in ('fighters','heroes','council','core'):
         importlib.import_module(module).apply(src)
+    subprocess.run([sys.executable,str(here/'test_lobby.py'),str(src/'scripts/war3map.j'),name],check=True,cwd=root)
     compile_jass()
     subprocess.run([sys.executable,str(here/"test_reports.py"),str(src/"scripts/war3map.j")],check=True,cwd=root)
     subprocess.run([sys.executable,str(here/'test_winter.py')],check=True,cwd=root)

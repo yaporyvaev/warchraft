@@ -102,8 +102,8 @@ def pipeline():
         for method in ('Hit','Start','End','Spawn'):
             assert j.count('function '+prefix+method+' takes')==1
             assert j.count(prefix+method+'(')==1
-    definitions=set(re.findall(r'(?m)^function (\w+) takes',j))
-    for fn in re.findall(r'ExecuteFunc\("((?:NX|NHx|NCx|NFx)\w+)"\)',j):
+    definitions=set(re.findall(r'(?m)^function\s+(\w+)\s+takes\s+nothing\s+returns\s+nothing\b',j))
+    for fn in re.findall(r'ExecuteFunc\(\s*"(\w+)"\s*\)',j):
         assert fn in definitions,fn
     for file in (src/'Units').glob('*.slk'):
         data=file.read_bytes()
@@ -117,7 +117,7 @@ def pipeline():
 def catalogs(digest):
     for sub in ('','heroes','sends'):
         data=atlas(sub)
-        assert data['sha256']==digest and data['version']=='ExTD Next v0.7'
+        assert data['sha256']==digest and data['version']=='ExTD Next v0.8'
         assert digest in (root/'balance/next'/sub/'index.html').read_text(encoding='utf8')
     prices={raw:int(cost) for raw,cost in re.findall(r"SaveInteger\(NXPrices,-1,'(\w{4})',(\d+)\)",body('NXCatalog'))}
     for obj in atlas('')['units']+atlas('heroes')['units']:
@@ -141,4 +141,4 @@ if __name__=='__main__':
     fighters.verify(src)
     council.verify(src)
     heroes_verify.verify(src)
-    catalogs(sha256(Path(sys.argv[1] if len(sys.argv)>1 else root/'ExTD Next v0.7.w3x').read_bytes()).hexdigest())
+    catalogs(sha256(Path(sys.argv[1] if len(sys.argv)>1 else root/'ExTD Next v0.8.w3x').read_bytes()).hexdigest())
