@@ -6013,16 +6013,16 @@ set y_1=laneInfoY[slot]
 set OX=Player(slot)
 set killUnitCount = QX[Now_Level]+(killOnLastLvl[GetPlayerId(OX)]-Most_Kills[1+GetPlayerId(OX)])
 if killUnitCount >=0 then
-set killUnitText = "|cff02c3fd"+I2S(killUnitCount)+" |rNot killed|n"
+set killUnitText = "|cff02c3fd"+I2S(killUnitCount)+" |rNot killed\n"
 else
-set killUnitText = "|cff02fdd3"+I2S(killUnitCount*-1)+" |rFeed |n"
+set killUnitText = "|cff02fdd3"+I2S(killUnitCount*-1)+" |rFeed \n"
 endif
 if chempionOnSlot[GetPlayerId(OX)] then
 set challenged = "|cfffd0294 Challenged"
 else
 set challenged = ""
 endif
-set BE="|cffFFcc00"+I2S(GetPlayerState(OX,PLAYER_STATE_RESOURCE_GOLD))+"|r gold|n"+"|cff339933"+I2S(GetPlayerState(OX,PLAYER_STATE_RESOURCE_LUMBER))+"|r lumber |n"+"|cff993333"+I2S(GetPlayerState(OX,PLAYER_STATE_RESOURCE_FOOD_USED))+"/ |cff993333"+I2S(GetPlayerState(OX,PLAYER_STATE_RESOURCE_FOOD_CAP))+"|r Food |n"+ killUnitText+"|r"+ challenged
+set BE="|cffFFcc00"+I2S(GetPlayerState(OX,PLAYER_STATE_RESOURCE_GOLD))+"|r gold\n"+"|cff339933"+I2S(GetPlayerState(OX,PLAYER_STATE_RESOURCE_LUMBER))+"|r lumber \n"+"|cff993333"+I2S(GetPlayerState(OX,PLAYER_STATE_RESOURCE_FOOD_USED))+"/ |cff993333"+I2S(GetPlayerState(OX,PLAYER_STATE_RESOURCE_FOOD_CAP))+"|r Food \n"+ killUnitText+"|r"+ challenged
 set DB[EE]=BXE(x_1-250.0,y_1-1100.0,BE,255.,255.,255.,10.,OX)
 set BE="Next (|cffFFcc00 "+I2S(Now_Level+1)+" |r)"+"\n"+" - "+"|cff02c3fd"+name_unit+"|r -"+"\n"+MX[Now_Level+1]+"\n"+PX[Now_Level+1]
 set EE=EE+1
@@ -6042,7 +6042,7 @@ set goldForLvl=goldForLvl*2
 set goldForChmp = 0
 endif
 //if hclStr == "114" then
-set BE="Gold for Level |cffFFcc00"+I2S(Now_Level+1)+"|r|n"+"|cffFFcc00"+I2S(QX[Now_Level+1]*UV[Now_Level+1])+"|r |c751fda4dkill all mobs|n"+ "|cffFFcc00"+I2S(goldForLvl)+"|r |c751fda4dСompleting lvl.|n"+"|cffFFcc00"+I2S(goldForChmp)+"|r |c751fda4dkilling a Champion.|n"
+set BE="Gold for Level |cffFFcc00"+I2S(Now_Level+1)+"|r\n"+"|cffFFcc00"+I2S(QX[Now_Level+1]*UV[Now_Level+1])+"|r |c751fda4dkill all mobs\n"+ "|cffFFcc00"+I2S(goldForLvl)+"|r |c751fda4dСompleting lvl.\n"+"|cffFFcc00"+I2S(goldForChmp)+"|r |c751fda4dkilling a Champion.\n"
 //else
 //set BE="Gold for Level |cffFFcc00"+I2S(Now_Level+1)+"|r|n"+"|cffFFcc00"+I2S(QX[Now_Level+1]*UV[Now_Level+1])+"|r |c751fda4dkill all mobs|n"+ "|cffFFcc00"+I2S(goldForLvl)+"|r |c751fda4dСompleting lvl.|n"+"|cffFFcc00"+I2S(goldForChmp)+"|r |c751fda4dkilling a Champion.|n"+"|cffFFcc00"+I2S(Challenge_Champions_Streak[GetPlayerId(OX)+1])+"|r & |r"+"|cffFFcc00"+I2S(Challenge_Champions_Streak[GetPlayerId(OX)+1]*15)+"|r |c751fda4dStreak count and team gold|r"
 //endif
@@ -6920,7 +6920,7 @@ call CreateTimerDialogBJ(ConstructionTimer,gameNum+"Level "+I2S(Now_Level+1)+" i
 call StartTimerBJ(AutoChempionTimer,false,1.)
 set EX=bj_lastCreatedTimerDialog
 if NF=="" then
-call DisplayTimedTextToForce(bj_FORCE_ALL_PLAYERS,7.,"|cff7edaffExTD v0.6  2x2|r   Совместная оборона   |cffd59affСлучайные бойцы и чемпионы|r")
+call DisplayTimedTextToForce(bj_FORCE_ALL_PLAYERS,7.,"|cff7edaffExTD v0.7  2x2|r   Совместная оборона   |cffd59affСлучайные бойцы и чемпионы|r")
 endif
 call DisplayTimedTextToForce(bj_FORCE_ALL_PLAYERS,7.,"До первой волны |cff7edaff80 сек.|r")
 call PlaySoundBJ_FIX(EQ)
@@ -9510,8 +9510,8 @@ Secondary Mode (can be combined)
 |CFFFF0000-CC|r: Challenge Champions
 |CFFFF0000-AC|r: All Champions
 |CFFFF0000-NC|r: No Champions","ReplaceableTextures\\CommandButtons\\BTNScrollUber.blp")
-call CreateQuestBJ(2,"Выход волн","На каждой линии крипы выходят по одному каждые 0,18 с. Дополнительного усиления здоровья и урона за формат 2×2 нет.|n|nНа четвёртой волне выходят 140 Quilbeast по 200 HP. Последний появится через 25,2 с после запуска таймера выхода.|n|nПри вызове чемпиона его отдельные бонусы сохраняются.","ReplaceableTextures\\CommandButtons\\BTNScrollUber.blp")
-call CreateQuestBJ(2,"Credits","ExTD v0.6
+call CreateQuestBJ(2,"Выход волн","На каждой линии крипы выходят по одному каждые 0,18 с. Дополнительного усиления здоровья и урона за формат 2×2 нет.\n\nНа четвёртой волне выходят 140 Quilbeast по 200 HP. Последний появится через 25,2 с после запуска таймера выхода.\n\nПри вызове чемпиона его отдельные бонусы сохраняются.","ReplaceableTextures\\CommandButtons\\BTNScrollUber.blp")
+call CreateQuestBJ(2,"Credits","ExTD v0.7
 Based on Legion TD x20 |cffe2222cNextGen|r
 Edited by Excellent, Ozgame Team, G0mez, HappyGhoul, SPK-S, Уборщик, DrTema, SLAVA_DROM
 ---------------","ReplaceableTextures\\CommandButtons\\BTNHydralisk.blp")
@@ -10663,7 +10663,7 @@ endif
 set fbSlot=fbSlot+1
 endloop
 set FBClaimed[fbBest]=true
-return "|n"+FunName(fbP)+"  |cffffdc80"+FBTitle[fbBest]+I2S(FBScore[fbP*16+fbBest])+"|r  "+FBComment[fbBest*5+FunRand(5)]
+return "\n"+FunName(fbP)+"  |cffffdc80"+FBTitle[fbBest]+I2S(FBScore[fbP*16+fbBest])+"|r  "+FBComment[fbBest*5+FunRand(5)]
 endfunction
 
 function FBPrize takes nothing returns nothing
@@ -10733,7 +10733,7 @@ endif
 if FBPlayer>=0 then
 set fbHeader=fbHeader+"   "+FunName(FBPlayer)
 endif
-call FunAnnounce(fbHeader+"|n"+FBText[FBPending*9+fbPhase*3+FunRand(3)],7)
+call FunAnnounce(fbHeader+"\n"+FBText[FBPending*9+fbPhase*3+FunRand(3)],7)
 endfunction
 
 function FBForecast takes nothing returns nothing
@@ -11129,7 +11129,7 @@ set labelFa="Секрет раскрыт"
 else
 set FAWins=FAWins+1
 endif
-call FunAnnounce("|cffffcc00"+labelFa+"   «"+FATitle[FAId]+"»|r   "+FunName(FAOwner)+"|n"+FAFact[FAId]+"|n|cffbbbbbb"+FARemark[2*FAId+FunRand(2)]+"|r",7)
+call FunAnnounce("|cffffcc00"+labelFa+"   «"+FATitle[FAId]+"»|r   "+FunName(FAOwner)+"\n"+FAFact[FAId]+"\n|cffbbbbbb"+FARemark[2*FAId+FunRand(2)]+"|r",7)
 endif
 endfunction
 
@@ -32522,7 +32522,7 @@ call SetPlayerAllianceStateAllyBJ(Player(9),Player(6),true)
 call SetPlayerAllianceStateAllyBJ(Player(9),Player(7),true)
 endfunction
 function config takes nothing returns nothing
-call SetMapName("ExTD v0.6")
+call SetMapName("ExTD v0.7")
 call SetMapDescription("Build your warriors to defend your King vs a horde of menacing enemies.
 Edited by Excellent, OZGame Team, G0mez, HappyGhoul, SPK-S, Zemphyrrian420, DrTema, SLAVA_DROM
 Luna")

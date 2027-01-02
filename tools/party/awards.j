@@ -265,6 +265,6 @@ set labelFa="Секрет раскрыт"
 else
 set FAWins=FAWins+1
 endif
-call FunAnnounce("|cffffcc00"+labelFa+"   «"+FATitle[FAId]+"»|r   "+FunName(FAOwner)+"|n"+FAFact[FAId]+"|n|cffbbbbbb"+FARemark[2*FAId+FunRand(2)]+"|r",7)
+call FunAnnounce("|cffffcc00"+labelFa+"   «"+FATitle[FAId]+"»|r   "+FunName(FAOwner)+"\n"+FAFact[FAId]+"\n|cffbbbbbb"+FARemark[2*FAId+FunRand(2)]+"|r",7)
 endif
 endfunction

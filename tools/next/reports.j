@@ -62,40 +62,40 @@ local string healNx="|cff83dfb1Лечение|r"
 loop
 exitwhen posNx>lastNx
 set rowNx=NXOrder[posNx]
-set namesNx=namesNx+"|n"+GetObjectName(NXType[rowNx])
-set liveNx=liveNx+"|n"+I2S(NXLiving[rowNx])+"/"+I2S(NXCount[rowNx])
-set outNx=outNx+"|n"+I2S(R2I(NXDealt[rowNx]))
-set inNx=inNx+"|n"+I2S(R2I(NXTaken[rowNx]))
-set healNx=healNx+"|n"+NXHealingText(NXRestored[rowNx])
+set namesNx=namesNx+"\n"+GetObjectName(NXType[rowNx])
+set liveNx=liveNx+"\n"+I2S(NXLiving[rowNx])+"/"+I2S(NXCount[rowNx])
+set outNx=outNx+"\n"+I2S(R2I(NXDealt[rowNx]))
+set inNx=inNx+"\n"+I2S(R2I(NXTaken[rowNx]))
+set healNx=healNx+"\n"+NXHealingText(NXRestored[rowNx])
 set posNx=posNx+1
 endloop
-call NXTag(keyNx,firstNx,xNx,yNx,namesNx+"|n|cffffcc00Вся армия|r",false)
-call NXTag(keyNx+1,firstNx,xNx+570.,yNx,liveNx+"|n|cff83dfb1"+NXHealthCount(pidNx)+"|r",false)
-call NXTag(keyNx+2,firstNx,xNx+755.,yNx,outNx+"|n|cffffcc00"+I2S(R2I(NXOut[pidNx]))+"|r",false)
-call NXTag(keyNx+3,firstNx,xNx+970.,yNx,inNx+"|n|cffff9980"+I2S(R2I(NXIn[pidNx]))+"|r",false)
-call NXTag(keyNx+4,firstNx,xNx+1200.,yNx,healNx+"|n|cff83dfb1"+NXHealingText(NXHealing[pidNx])+"|r",false)
+call NXTag(keyNx,firstNx,xNx,yNx,namesNx+"\n|cffffcc00Вся армия|r",false)
+call NXTag(keyNx+1,firstNx,xNx+570.,yNx,liveNx+"\n|cff83dfb1"+NXHealthCount(pidNx)+"|r",false)
+call NXTag(keyNx+2,firstNx,xNx+755.,yNx,outNx+"\n|cffffcc00"+I2S(R2I(NXOut[pidNx]))+"|r",false)
+call NXTag(keyNx+3,firstNx,xNx+970.,yNx,inNx+"\n|cffff9980"+I2S(R2I(NXIn[pidNx]))+"|r",false)
+call NXTag(keyNx+4,firstNx,xNx+1200.,yNx,healNx+"\n|cff83dfb1"+NXHealingText(NXHealing[pidNx])+"|r",false)
 endfunction
 
 function NXTeamColumn takes integer pidNx returns string
 local string worthNx="—"
 local string reportNx
 if not laneInfoEnabled[pidNx] then
-return "—|n—|n—|n—|n—|n—|n—|n—|n "
+return "—\n—\n—\n—\n—\n—\n—\n—\n "
 endif
 if NXGold[pidNx]>0 then
 set worthNx=I2S(R2I(100.*NXOut[pidNx]/I2R(NXGold[pidNx])))
 endif
-set reportNx=PV[pidNx+1]+GetPlayerName(Player(pidNx))+"|r|n"+NXHealthCount(pidNx)+"|n"+I2S(NXKills[pidNx])
-set reportNx=reportNx+"|n|cffffcc00"+I2S(R2I(NXOut[pidNx]))+"|r|n"+I2S(R2I(NXIn[pidNx]))+"|n|cff83dfb1"+NXHealingText(NXHealing[pidNx])+"|r"
-return reportNx+"|n"+worthNx+"|n"+I2S(NXLeaks[pidNx])+"|n "
+set reportNx=PV[pidNx+1]+GetPlayerName(Player(pidNx))+"|r\n"+NXHealthCount(pidNx)+"\n"+I2S(NXKills[pidNx])
+set reportNx=reportNx+"\n|cffffcc00"+I2S(R2I(NXOut[pidNx]))+"|r\n"+I2S(R2I(NXIn[pidNx]))+"\n|cff83dfb1"+NXHealingText(NXHealing[pidNx])+"|r"
+return reportNx+"\n"+worthNx+"\n"+I2S(NXLeaks[pidNx])+"\n "
 endfunction
 
 function NXKingBoard takes integer pidNx, integer keyNx, unit kingNx returns nothing
 local real xNx=GetUnitX(kingNx)-900.
 local real yNx=GetUnitY(kingNx)+1450.
 local string totalNx=I2S(NXSurvived[pidNx]+NXSurvived[pidNx+2])+"/"+I2S(NXAll[pidNx]+NXAll[pidNx+2])
-local string labelsNx="|cffffcc00Волна "+I2S(NXWave)+"|r|nЖивы  "+totalNx+"|nУбито|nУрон|nПринято|nЛечение|nУрон / 100 зол.|nПрорыв с линии"
-call NXTag(keyNx,pidNx,xNx,yNx,labelsNx+"|n|cff7edaffЗасыл против команды   "+I2S(NXLumber[pidNx/4])+" дер.|r",false)
+local string labelsNx="|cffffcc00Волна "+I2S(NXWave)+"|r\nЖивы  "+totalNx+"\nУбито\nУрон\nПринято\nЛечение\nУрон / 100 зол.\nПрорыв с линии"
+call NXTag(keyNx,pidNx,xNx,yNx,labelsNx+"\n|cff7edaffЗасыл против команды   "+I2S(NXLumber[pidNx/4])+" дер.|r",false)
 call NXTag(keyNx+1,pidNx,xNx+465.,yNx,NXTeamColumn(pidNx),false)
 call NXTag(keyNx+2,pidNx,xNx+1000.,yNx,NXTeamColumn(pidNx+2),false)
 endfunction
@@ -160,7 +160,7 @@ if not NXBoard or AE or copyNx==0 or NXTower[copyNx]!=towerNx or NXOwner[rowNx]/
 return
 endif
 set avgNx=NXDealt[rowNx]/I2R(NXCount[rowNx])
-set textNx="|cffffcc00"+GetObjectName(NXType[rowNx])+"   ·   "+I2S(NXWave)+"|r|nУрон "+I2S(R2I(NXPersonal[copyNx]))+"   Средний "+I2S(R2I(avgNx))
+set textNx="|cffffcc00"+GetObjectName(NXType[rowNx])+"   ·   "+I2S(NXWave)+"|r\nУрон "+I2S(R2I(NXPersonal[copyNx]))+"   Средний "+I2S(R2I(avgNx))
 if avgNx>0. and NXCount[rowNx]>1 then
 set deltaNx=R2I(100.*NXPersonal[copyNx]/avgNx+.5)-100
 if deltaNx>0 then
@@ -169,7 +169,7 @@ else
 set textNx=textNx+"   "+I2S(deltaNx)+"%"
 endif
 endif
-set textNx=textNx+"|nПринято "+I2S(R2I(NXHurt[copyNx]))
+set textNx=textNx+"\nПринято "+I2S(R2I(NXHurt[copyNx]))
 if NXHelp[copyNx]>0. then
 set textNx=textNx+"   |cff83dfb1Лечение "+I2S(R2I(NXHelp[copyNx]))+"|r"
 endif

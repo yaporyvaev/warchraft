@@ -7,10 +7,27 @@ from sync import HERE, ROOT, FILES, AUDIO, clip_length
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'next'))
 from test_reports import translate
+from test_lobby import TOKEN
+
+
+def check_text(script, nxt):
+    for token in TOKEN.finditer(script.encode()):
+        if token[0].startswith(b'"'):
+            assert b'|n' not in token[0], token[0][:80]
+    # Execute just the single-line F9 calls, keeping the JASS concatenation.
+    calls = [line for line in script.splitlines() if line.startswith(
+        ('call CreateQuestBJ(2,"Выход волн"', 'call CreateQuestBJ(2,"ExTD Next'))]
+    tips = []
+    env = dict(__builtins__={}, CreateQuestBJ=lambda _,title,text,icon: tips.append(text))
+    translate('function Tips takes nothing returns nothing\n'+'\n'.join(calls)+'\nendfunction', 'Tips', env)
+    env['Tips']()
+    assert [tip.count('\n') for tip in tips] == ([4,5,4] if nxt else [4])
+    assert len(tips[0].split('\n\n')) == 3
 
 
 def exercise(path, nxt):
     j = path.read_text(encoding='utf8')
+    check_text(j, nxt)
     def body(name):
         return re.search(r'(?ms)^function '+name+r' takes .*?^endfunction',j)[0]
 
