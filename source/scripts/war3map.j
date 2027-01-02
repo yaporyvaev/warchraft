@@ -6920,7 +6920,7 @@ call CreateTimerDialogBJ(ConstructionTimer,gameNum+"Level "+I2S(Now_Level+1)+" i
 call StartTimerBJ(AutoChempionTimer,false,1.)
 set EX=bj_lastCreatedTimerDialog
 if NF=="" then
-call DisplayTimedTextToForce(bj_FORCE_ALL_PLAYERS,7.,"|cff7edaffExTD v0.7  2x2|r   Совместная оборона   |cffd59affСлучайные бойцы и чемпионы|r")
+call DisplayTimedTextToForce(bj_FORCE_ALL_PLAYERS,7.,"|cff7edaffExTD v0.8  2x2|r   Совместная оборона   |cffd59affСлучайные бойцы и чемпионы|r")
 endif
 call DisplayTimedTextToForce(bj_FORCE_ALL_PLAYERS,7.,"До первой волны |cff7edaff80 сек.|r")
 call PlaySoundBJ_FIX(EQ)
@@ -9511,7 +9511,8 @@ Secondary Mode (can be combined)
 |CFFFF0000-AC|r: All Champions
 |CFFFF0000-NC|r: No Champions","ReplaceableTextures\\CommandButtons\\BTNScrollUber.blp")
 call CreateQuestBJ(2,"Выход волн","На каждой линии крипы выходят по одному каждые 0,18 с. Дополнительного усиления здоровья и урона за формат 2×2 нет.\n\nНа четвёртой волне выходят 140 Quilbeast по 200 HP. Последний появится через 25,2 с после запуска таймера выхода.\n\nПри вызове чемпиона его отдельные бонусы сохраняются.","ReplaceableTextures\\CommandButtons\\BTNScrollUber.blp")
-call CreateQuestBJ(2,"Credits","ExTD v0.7
+call CreateQuestBJ(2,"Золото за прорывы","Когда вражеский король добивает крипа, золото получают оба игрока вашей команды. Награда зависит от волны и штрафа за прорыв. Дробная часть отбрасывается за каждого крипа. На первой волне каждый получает 1 золота за обычного крипа. На других волнах действуют ограничения выплат.\n\nЗа врагов, которых убили ваши бойцы, награда по-прежнему делится поровну. Нечётный остаток союзники получают по очереди.","ReplaceableTextures\\CommandButtons\\BTNScrollUber.blp")
+call CreateQuestBJ(2,"Credits","ExTD v0.8
 Based on Legion TD x20 |cffe2222cNextGen|r
 Edited by Excellent, Ozgame Team, G0mez, HappyGhoul, SPK-S, Уборщик, DrTema, SLAVA_DROM
 ---------------","ReplaceableTextures\\CommandButtons\\BTNHydralisk.blp")
@@ -12171,6 +12172,7 @@ endif
 //if GetUnitTypeId(KillingUnit) == 'h077' then
 //call N3E(TriggerUnit,"-"+I2S(1),12.,45.,12.,Player(UnitUserData-1))
 //endif
+// BASE rounds down per player. Pass two equal shares to DuoReward.
 if KillingUnit==LKing then // убивает левый король, голд получают правые
 // call SetPlayerState(Player(9),PLAYER_STATE_RESOURCE_GOLD,GetPlayerState(Player(9),PLAYER_STATE_RESOURCE_GOLD) + ( Nagrada / 4) )
 // call SetPlayerState(Player(9),PLAYER_STATE_GOLD_GATHERED,GetPlayerState(Player(9),PLAYER_STATE_GOLD_GATHERED) + ( Nagrada / 4) )
@@ -12180,7 +12182,7 @@ if KillingUnit==LKing then // убивает левый король, голд �
 if GetUnitAbilityLevel(TriggerUnit,'AA63')==1 then // засыльные юниты
 set MaxGoldWaveWest = MaxGoldWaveWest + Nagrada
 if MaxGoldWaveWest <= 800 or MaxGoldWaveWest >= 1200 then
-call DuoReward(4,Nagrada*1,TriggerUnit)
+call DuoReward(4,(Nagrada/4)*2,TriggerUnit)
 endif
 endif
 if GetUnitTypeId(TriggerUnit) == 'h00I' and Now_Level < 6 and GetUnitAbilityLevel(TriggerUnit,'AA63')==0 then // 5 волна
@@ -12189,7 +12191,7 @@ if GetUnitTypeId(TriggerUnit) == 'h00I' and Now_Level < 6 and GetUnitAbilityLeve
 if Nagrada < 4 then
 set Nagrada = 4
 endif
-call DuoReward(4,Nagrada*2,TriggerUnit)
+call DuoReward(4,(Nagrada/2)*2,TriggerUnit)
 //set MaxGoldWaveWest = MaxGoldWaveWest + Nagrada
 //endif
 elseif GetUnitTypeId(TriggerUnit) != 'h00I' and Now_Level < 5 and GetUnitAbilityLevel(TriggerUnit,'AA63')==0 then // волны 1-4
@@ -12198,7 +12200,7 @@ elseif GetUnitTypeId(TriggerUnit) != 'h00I' and Now_Level < 5 and GetUnitAbility
 if Nagrada < 4 then
 set Nagrada = 4
 endif
-call DuoReward(4,Nagrada*1,TriggerUnit)
+call DuoReward(4,(Nagrada/4)*2,TriggerUnit)
 //set MaxGoldWaveWest = MaxGoldWaveWest + Nagrada
 //endif
 elseif GetUnitTypeId(TriggerUnit) != 'h00I' and Now_Level > 5 and Now_Level <= 9 and GetUnitAbilityLevel(TriggerUnit,'AA63')==0 then // 6-9 волны
@@ -12207,13 +12209,13 @@ if MaxGoldWaveWest <= 800 or MaxGoldWaveWest >= 1200 then
 if Nagrada < 4 then
 set Nagrada = 4
 endif
-call DuoReward(4,Nagrada*1,TriggerUnit)
+call DuoReward(4,(Nagrada/4)*2,TriggerUnit)
 //set MaxGoldWaveWest = MaxGoldWaveWest + Nagrada
 endif
 elseif GetUnitTypeId(TriggerUnit) != 'h00I' and Now_Level == 10 and GetUnitAbilityLevel(TriggerUnit,'AA63')==0 then // 10 волна
 set MaxGoldWaveWest = MaxGoldWaveWest + Nagrada
 if MaxGoldWaveWest <= 600 then
-call DuoReward(4,Nagrada*4,TriggerUnit)
+call DuoReward(4,Nagrada*2,TriggerUnit)
 //set MaxGoldWaveWest = MaxGoldWaveWest + Nagrada
 endif
 elseif GetUnitTypeId(TriggerUnit) != 'h00I' and Now_Level > 10 and Now_Level <= 19 and GetUnitAbilityLevel(TriggerUnit,'AA63')==0 then // 11+ волны
@@ -12222,13 +12224,13 @@ if MaxGoldWaveWest <= 1700 then
 if Nagrada < 4 then
 set Nagrada = 4
 endif
-call DuoReward(4,Nagrada*2,TriggerUnit)
+call DuoReward(4,(Nagrada/2)*2,TriggerUnit)
 //set MaxGoldWaveWest = MaxGoldWaveWest + Nagrada
 endif
 elseif GetUnitTypeId(TriggerUnit) != 'h00I' and Now_Level == 20 and GetUnitAbilityLevel(TriggerUnit,'AA63')==0 then // 20 игрок
 set MaxGoldWaveWest = MaxGoldWaveWest + Nagrada
 if MaxGoldWaveWest <= 550 then
-call DuoReward(4,Nagrada*4,TriggerUnit)
+call DuoReward(4,Nagrada*2,TriggerUnit)
 //set MaxGoldWaveWest = MaxGoldWaveWest + Nagrada
 endif
 endif
@@ -12240,7 +12242,7 @@ if KillingUnit==RKing then // убивает правый король, голд
 if GetUnitAbilityLevel(TriggerUnit,'AA63')==1 then
 set MaxGoldWaveEast = MaxGoldWaveEast + Nagrada
 if MaxGoldWaveEast <= 800 or MaxGoldWaveEast >= 1200 then
-call DuoReward(0,Nagrada*1,TriggerUnit)
+call DuoReward(0,(Nagrada/4)*2,TriggerUnit)
 //set MaxGoldWaveEast = MaxGoldWaveEast + Nagrada
 endif
 endif
@@ -12250,7 +12252,7 @@ if GetUnitTypeId(TriggerUnit) == 'h00I' and Now_Level < 6 and GetUnitAbilityLeve
 if Nagrada < 4 then
 set Nagrada = 4
 endif
-call DuoReward(0,Nagrada*2,TriggerUnit)
+call DuoReward(0,(Nagrada/2)*2,TriggerUnit)
 //set MaxGoldWaveEast = MaxGoldWaveEast + Nagrada
 //endif
 elseif GetUnitTypeId(TriggerUnit) != 'h00I' and Now_Level < 5 and GetUnitAbilityLevel(TriggerUnit,'AA63')==0 then // and GetRandomInt(1, 2) == 1 //
@@ -12259,7 +12261,7 @@ elseif GetUnitTypeId(TriggerUnit) != 'h00I' and Now_Level < 5 and GetUnitAbility
 if Nagrada < 4 then
 set Nagrada = 4
 endif
-call DuoReward(0,Nagrada*1,TriggerUnit)
+call DuoReward(0,(Nagrada/4)*2,TriggerUnit)
 //set MaxGoldWaveEast = MaxGoldWaveEast + Nagrada
 //endif
 elseif GetUnitTypeId(TriggerUnit) != 'h00I' and Now_Level > 5 and Now_Level <= 9 and GetUnitAbilityLevel(TriggerUnit,'AA63')==0 then
@@ -12268,13 +12270,13 @@ if MaxGoldWaveEast <= 800 or MaxGoldWaveEast >= 1200 then
 if Nagrada < 4 then
 set Nagrada = 4
 endif
-call DuoReward(0,Nagrada*1,TriggerUnit)
+call DuoReward(0,(Nagrada/4)*2,TriggerUnit)
 //set MaxGoldWaveEast = MaxGoldWaveEast + Nagrada
 endif
 elseif GetUnitTypeId(TriggerUnit) != 'h00I' and Now_Level == 10 and GetUnitAbilityLevel(TriggerUnit,'AA63')==0 then
 set MaxGoldWaveEast = MaxGoldWaveEast + Nagrada
 if MaxGoldWaveEast <= 600 then
-call DuoReward(0,Nagrada*4,TriggerUnit)
+call DuoReward(0,Nagrada*2,TriggerUnit)
 //set MaxGoldWaveEast = MaxGoldWaveEast + Nagrada
 endif
 elseif GetUnitTypeId(TriggerUnit) != 'h00I' and Now_Level > 10 and Now_Level <= 19 and GetUnitAbilityLevel(TriggerUnit,'AA63')==0 then
@@ -12283,13 +12285,13 @@ if MaxGoldWaveEast <= 1700 then
 if Nagrada < 4 then
 set Nagrada = 4
 endif
-call DuoReward(0,Nagrada*2,TriggerUnit)
+call DuoReward(0,(Nagrada/2)*2,TriggerUnit)
 //set MaxGoldWaveEast = MaxGoldWaveEast + Nagrada
 endif
 elseif GetUnitTypeId(TriggerUnit) != 'h00I' and Now_Level == 20 and GetUnitAbilityLevel(TriggerUnit,'AA63')==0 then
 set MaxGoldWaveEast = MaxGoldWaveEast + Nagrada
 if MaxGoldWaveEast <= 550 then
-call DuoReward(0,Nagrada*4,TriggerUnit)
+call DuoReward(0,Nagrada*2,TriggerUnit)
 //set MaxGoldWaveEast = MaxGoldWaveEast + Nagrada
 endif
 endif
@@ -32522,7 +32524,7 @@ call SetPlayerAllianceStateAllyBJ(Player(9),Player(6),true)
 call SetPlayerAllianceStateAllyBJ(Player(9),Player(7),true)
 endfunction
 function config takes nothing returns nothing
-call SetMapName("ExTD v0.7")
+call SetMapName("ExTD v0.8")
 call SetMapDescription("Build your warriors to defend your King vs a horde of menacing enemies.
 Edited by Excellent, OZGame Team, G0mez, HappyGhoul, SPK-S, Zemphyrrian420, DrTema, SLAVA_DROM
 Luna")

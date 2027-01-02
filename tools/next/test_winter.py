@@ -8,6 +8,40 @@ from test_reports import translate
 from heroes import Table
 
 
+def check_king_gold(code):
+    """Run FWE after the leak penalty, including the actual two-slot distribution."""
+    start = code.index('if KillingUnit==LKing then', code.index('function FWE takes'))
+    end = code.index("if GetUnitTypeId(KillingUnit) == 'h1AN'", start)
+    branches = code[start:end].replace('MaxGoldWave','NXMaxGoldWave').replace('Nagrada/','Nagrada//')
+    snippet = ('function Pay takes unit KillingUnit,unit TriggerUnit,integer Nagrada returns nothing\n'
+               + branches + 'endfunction')
+    paid = []
+    env = dict(LKing=8, RKing=9, Player=int, GetUnitTypeId=str, DuoOdd=defaultdict(bool),
+               GetUnitAbilityLevel=lambda unit,ability: int(unit=='h04P' and ability=='AA63'),
+               IsPlayerInForce=lambda p,group:p in group,
+               DuoCredit=lambda p,amount,unit:paid.append((p,amount)))
+    translate(code.replace('amount/2','amount//2'), 'DuoReward', env)
+    translate(snippet, 'Pay', env)
+    rates = re.search('set VO="(.*?)"',code.split('function DIE takes')[1])[1].split(',')
+    shares = [1,1,1,1,3,1,1,1,1,30,3,3,6,4,4,3,7,6,7,50]
+    cases = [(w, 'h00I' if w==5 else 'creep', int(rates[w]), 0, share)
+             for w,share in enumerate(shares,1)]
+    cases += [(1,'h04P',5,0,1), (1,'h04P',3,0,0), (1,'creep',0,0,1),
+              (6,'creep',6,794,1), (6,'creep',6,795,0), (6,'creep',6,1194,1),
+              (10,'creep',30,571,0), (13,'creep',12,1689,0), (20,'creep',50,501,0)]
+    for king,team in ((8,4),(9,0)):
+        for slots in ((team,team+2),(team,),(team+2,),()):
+            env['ZI'] = set(slots) | {4-team,6-team}
+            for wave,victim,amount,prior,share in cases:
+                paid.clear()
+                env.update(Now_Level=wave, NXMaxGoldWaveWest=prior if king==8 else 0,
+                           NXMaxGoldWaveEast=prior if king==9 else 0)
+                env['Pay'](king,victim,amount)
+                assert paid == [(pid,share) for pid in slots if share], (king,slots,wave,paid)
+                assert not env['DuoOdd'][team]
+    print('King gold: waves 1–20, AA63, caps, rounding, both teams and empty slots OK')
+
+
 def check_waves(j, raw, env):
     assert 'DuoScaleWave' not in j and 'DuoDiceTwice' not in j
     assert j.count('call TimerStart(OG,0.18,true,ref_function_NYE)')==1
@@ -49,6 +83,7 @@ def test(path):
     code=re.sub(r'//[^\n]*','',j)
     code=re.sub(r'\bXG\b','NXIndex',code)
     code=code.replace('returns nothing \n','returns nothing\n')
+    check_king_gold(code)
     raw=re.findall(r"(?m)^set WV\[EE\]=(\S+)",j)
     assert raw[9]=="'HWgr'"
     size=int(re.search('set ZX="(.*?)"',j.split('function DIE takes')[1])[1].split(',')[10])

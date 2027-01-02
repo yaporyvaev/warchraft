@@ -4,7 +4,7 @@ import subprocess
 subprocess.run([sys.executable,str(root/"tools/party/sync.py"),"--check"],check=True)
 import struct
 base=root/'ExTD v0.1.w3x'
-target=root/'ExTD v0.7.w3x'
+target=root/'ExTD v0.8.w3x'
 assert sha256(base.read_bytes()).hexdigest()=='218942ab698422f0896c575fc4a17f5f17cec2e2d5a02fafa59a556db28a8e2b'
 from uuid import uuid4
 staging=root/'tools'/('stage-'+uuid4().hex+'.w3x')
