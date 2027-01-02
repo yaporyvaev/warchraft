@@ -22,7 +22,7 @@ python3 tools/atlas.py
 python3 tools/next/build.py
 python3 tools/next/build.py --release
 python3 tools/verify_kingdoms.py
-python3 tools/next/verify_assets.py "ExTD Next v0.7.w3x"
+python3 tools/next/verify_assets.py "ExTD Next v0.8.w3x"
 python3 tools/party/test_kings.py
 python3 tools/party/test_book.py
 python3 tools/party/test_awards.py

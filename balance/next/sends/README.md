@@ -1,4 +1,4 @@
-# Засыл ExTD Next v0.7
+# Засыл ExTD Next v0.8
 
 [Каталог](index.html) · [Данные](atlas.json) · [Бойцы](../index.html) · [Герои](../heroes/index.html)
 

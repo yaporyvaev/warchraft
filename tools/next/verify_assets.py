@@ -17,7 +17,7 @@ import map as mpq
 ROOT = mpq.root
 DATA = ROOT / 'explorer/data'
 CLASSIC = ROOT / 'ExTD v0.6.w3x'
-NEXT = 'ExTD Next v0.7.w3x'
+NEXT = 'ExTD Next v0.8.w3x'
 ARCHIVES = ('w2.mpq', 'w4.mpq', 'w3.mpq', 'w1.mpq')
 GRAPHICS = ('.blp', '.mdl', '.mdx')
 mpq.dll.SFileHasFile.restype = mpq.c.c_bool
