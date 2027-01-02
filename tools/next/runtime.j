@@ -344,7 +344,7 @@ if copyNx>0 and towerNx==NXTower[copyNx] and NXOwner[rowNx]==GetPlayerId(who) th
 if NXRestored[rowNx]>0. then
 set healedNx="   Лечение Next "+I2S(R2I(NXHelp[copyNx]))+" / "+I2S(R2I(NXRestored[rowNx]/scaleNx))
 endif
-call DisplayTimedTextToPlayer(who,0.,0.,12.,GetObjectName(NXType[rowNx])+"   Конкретный боец / среднее|nУрон "+I2S(R2I(NXPersonal[copyNx]))+" / "+I2S(R2I(NXDealt[rowNx]/scaleNx))+"   Получено "+I2S(R2I(NXHurt[copyNx]))+" / "+I2S(R2I(NXTaken[rowNx]/scaleNx))+healedNx)
+call DisplayTimedTextToPlayer(who,0.,0.,12.,GetObjectName(NXType[rowNx])+"   Конкретный боец / среднее\nУрон "+I2S(R2I(NXPersonal[copyNx]))+" / "+I2S(R2I(NXDealt[rowNx]/scaleNx))+"   Получено "+I2S(R2I(NXHurt[copyNx]))+" / "+I2S(R2I(NXTaken[rowNx]/scaleNx))+healedNx)
 else
 call DisplayTimedTextToPlayer(who,0.,0.,7.,"Выберите свою постройку, которая участвовала в прошлой волне.")
 endif

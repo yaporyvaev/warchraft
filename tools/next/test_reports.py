@@ -75,7 +75,8 @@ def exercise(script):
 
     def column(key):
         value = tags[env['NXTags'][key]].text
-        return re.sub(r'\|c[\da-fA-F]{8}|\|r', '', value).split('|n')
+        assert '|n' not in value, value
+        return re.sub(r'\|c[\da-fA-F]{8}|\|r', '', value).split('\n')
 
     event = SimpleNamespace(player=0, target=None, source=None, amount=0., text='', timer=None)
 
@@ -85,7 +86,8 @@ def exercise(script):
         return key
 
     def display(pid, _x, _y, _seconds, text):
-        logs.append((pid, re.sub(r'\|c[\da-fA-F]{8}|\|r', '', text).replace('|n', '\n')))
+        assert '|n' not in text, text
+        logs.append((pid, re.sub(r'\|c[\da-fA-F]{8}|\|r', '', text)))
 
     def set_life(handle, value):
         obj = units[handle]
@@ -244,7 +246,7 @@ def exercise(script):
     env['NXUnpick']()
     assert env['NXTags'][41] is None
     inspection=chat('-unit')
-    assert 'Урон 300 / 600' in inspection and 'Получено 1000 / 650' in inspection, inspection
+    assert 'среднее\nУрон 300 / 600' in inspection and 'Получено 1000 / 650' in inspection, inspection
     assert 'Лечение' not in inspection, inspection
     upgraded = unit(0, 'replacement')
     copy = env['LoadInteger'](env['NXBook'], second, -1)

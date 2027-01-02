@@ -188,7 +188,7 @@ endif
 set fbSlot=fbSlot+1
 endloop
 set FBClaimed[fbBest]=true
-return "|n"+FunName(fbP)+"  |cffffdc80"+FBTitle[fbBest]+I2S(FBScore[fbP*16+fbBest])+"|r  "+FBComment[fbBest*5+FunRand(5)]
+return "\n"+FunName(fbP)+"  |cffffdc80"+FBTitle[fbBest]+I2S(FBScore[fbP*16+fbBest])+"|r  "+FBComment[fbBest*5+FunRand(5)]
 endfunction
 
 function FBPrize takes nothing returns nothing
@@ -258,7 +258,7 @@ endif
 if FBPlayer>=0 then
 set fbHeader=fbHeader+"   "+FunName(FBPlayer)
 endif
-call FunAnnounce(fbHeader+"|n"+FBText[FBPending*9+fbPhase*3+FunRand(3)],7)
+call FunAnnounce(fbHeader+"\n"+FBText[FBPending*9+fbPhase*3+FunRand(3)],7)
 endfunction
 
 function FBForecast takes nothing returns nothing

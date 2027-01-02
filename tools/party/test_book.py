@@ -109,9 +109,10 @@ def seasons():
                 for pid in SLOTS:
                     assert msg.count(f'<player{pid}>') == 1
                 assert len(msg.encode('utf-8')) < 950
-                assert msg.count('|n') == 4
+                assert msg.count('\n') == 4
                 medals.update(i for i, used in enumerate(env['NXFBClaimed']) if used)
         assert [w for w, _, duration in logs if duration == 12] == [5, 15]
+        assert all(text.count('\n') == 1 for _, text, duration in logs if duration == 7)
         assert [w for w, _, duration in logs if duration == 7] == [
             w for target in targets for w in (target - 1, target)]
         assert len(targets) == sum(env['NXFBUsed']) <= 3

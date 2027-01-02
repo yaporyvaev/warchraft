@@ -1,4 +1,4 @@
-# Герои алтаря ExTD Next v0.8
+# Герои алтаря ExTD Next v0.9
 
 [Герои](index.html) · [Данные](atlas.json) · [Обычные бойцы](../index.html)
 

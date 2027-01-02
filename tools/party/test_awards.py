@@ -108,6 +108,7 @@ def exercise():
             assert len(logs)-before[0]<=1 and len(floats)-before[1]<=1
             if len(logs)>before[0]:
                 assert e['NXFAOwner'] in seats
+                assert logs[-1][0].count('\n') == 2
                 cards.add(e['NXFAId'])
             if len(floats)>before[1]:
                 scenes.add(e['NXFAFloatId'])

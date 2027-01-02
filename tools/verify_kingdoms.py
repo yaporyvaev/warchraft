@@ -282,17 +282,43 @@ def check_next_help(path):
     joined = re.sub(pattern, lambda m: m[0].replace('"+"',''), script)
     assert joined.encode() == renamed(old[JASS])
     print(path.name, len(new), 'members, F9 text and gameplay match', previous.name)
-    check_catalogs(path, True)
+
+
+LINE_BASE = {
+    'ExTD v0.7': ('ExTD v0.6', '8b7c752d5f21fdb861ee6618978e949a251bc2831f386d7412131acc7a9c4fde', 17),
+    'ExTD Next v0.9': ('ExTD Next v0.8', '170a0329badd0e4456f85aaee9b869b22512a30928af05989b76f1192a9aa692', 63),
+}
+
+
+def check_line_breaks(path):
+    name, digest, count = LINE_BASE[path.stem]
+    previous = root/(name+'.w3x')
+    assert sha256(previous.read_bytes()).hexdigest() == digest
+    old, new = unpack(previous), unpack(path)
+    assert old.keys() == new.keys() and path.stat().st_size <= 8*1024*1024
+    assert {k for k in old if old[k]!=new[k]} == {JASS, 'war3map.w3i'}
+    def renamed(data):
+        return data.replace(name.encode(), path.stem.encode())
+    assert path.read_bytes()[:512] == renamed(previous.read_bytes()[:512])
+    assert new['war3map.w3i'] == renamed(old['war3map.w3i'])
+    lines = renamed(old[JASS]).splitlines(keepends=True)
+    assert sum(line.count(b'|n') for line in lines if not line.lstrip().startswith(b'//')) == count
+    expected = b''.join(line if line.lstrip().startswith(b'//') else line.replace(b'|n', br'\n')
+                        for line in lines)
+    assert new[JASS] == expected
+    print(path.name, len(new), 'members,', count, 'JASS line breaks, gameplay and TXT unchanged')
 
 
 def verify(path):
+    if path.stem in LINE_BASE:
+        verify(root/(LINE_BASE[path.stem][0]+'.w3x'))
+        check_line_breaks(path)
+        return check_catalogs(path, path.stem.startswith('ExTD Next'))
     if path.stem == 'ExTD Next v0.8':
         return check_next_help(path)
     if path.stem in WAVE_BASE:
         verify(root/(WAVE_BASE[path.stem]+'.w3x'))
         check_base_waves(path)
-        if path.stem == 'ExTD v0.6':
-            check_catalogs(path, False)
         return
     if path.stem in FIRST_PARTY:
         previous = root/(FIRST_PARTY[path.stem]+'.w3x')
@@ -345,5 +371,5 @@ def verify(path):
 
 
 if __name__ == '__main__':
-    for selected in sys.argv[1:] or [root/'ExTD v0.6.w3x', root/'ExTD Next v0.8.w3x']:
+    for selected in sys.argv[1:] or [root/(name+'.w3x') for name in LINE_BASE]:
         verify(Path(selected))
