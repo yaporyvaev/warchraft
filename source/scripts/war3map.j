@@ -507,7 +507,6 @@ boolean YF=false
 boolean array ZF
 integer VG=0
 integer EG=0
-integer array DuoDiceTwice
 integer XG=0
 boolean waveSpawning=false
 timer OG=null
@@ -6921,7 +6920,7 @@ call CreateTimerDialogBJ(ConstructionTimer,gameNum+"Level "+I2S(Now_Level+1)+" i
 call StartTimerBJ(AutoChempionTimer,false,1.)
 set EX=bj_lastCreatedTimerDialog
 if NF=="" then
-call DisplayTimedTextToForce(bj_FORCE_ALL_PLAYERS,7.,"|cff7edaffExTD v0.5  2x2|r   Совместная оборона   |cffd59affСлучайные бойцы и чемпионы|r")
+call DisplayTimedTextToForce(bj_FORCE_ALL_PLAYERS,7.,"|cff7edaffExTD v0.6  2x2|r   Совместная оборона   |cffd59affСлучайные бойцы и чемпионы|r")
 endif
 call DisplayTimedTextToForce(bj_FORCE_ALL_PLAYERS,7.,"До первой волны |cff7edaff80 сек.|r")
 call PlaySoundBJ_FIX(EQ)
@@ -7408,42 +7407,6 @@ return PA and booleanArenaTrueFalse
 endfunction
 function DAE takes nothing returns nothing
 set EE=1
-// Twice the average dice roll of attack 1 (unitweapons.slk).
-set DuoDiceTwice[1]=3
-set DuoDiceTwice[2]=5
-set DuoDiceTwice[3]=4
-set DuoDiceTwice[4]=3
-set DuoDiceTwice[5]=4
-set DuoDiceTwice[6]=3
-set DuoDiceTwice[7]=4
-set DuoDiceTwice[8]=4
-set DuoDiceTwice[9]=4
-set DuoDiceTwice[10]=44
-set DuoDiceTwice[11]=4
-set DuoDiceTwice[12]=5
-set DuoDiceTwice[13]=5
-set DuoDiceTwice[14]=6
-set DuoDiceTwice[15]=12
-set DuoDiceTwice[16]=14
-set DuoDiceTwice[17]=6
-set DuoDiceTwice[18]=9
-set DuoDiceTwice[19]=5
-set DuoDiceTwice[20]=45
-set DuoDiceTwice[21]=9
-set DuoDiceTwice[22]=31
-set DuoDiceTwice[23]=14
-set DuoDiceTwice[24]=12
-set DuoDiceTwice[25]=28
-set DuoDiceTwice[26]=32
-set DuoDiceTwice[27]=10
-set DuoDiceTwice[28]=24
-set DuoDiceTwice[29]=24
-set DuoDiceTwice[30]=78
-set DuoDiceTwice[31]=27
-set DuoDiceTwice[32]=32
-set DuoDiceTwice[33]=220
-set DuoDiceTwice[34]=2
-set DuoDiceTwice[35]=2
 set WV[EE]='h002'
 set EE=EE+1
 set WV[EE]=$68303030
@@ -9547,8 +9510,8 @@ Secondary Mode (can be combined)
 |CFFFF0000-CC|r: Challenge Champions
 |CFFFF0000-AC|r: All Champions
 |CFFFF0000-NC|r: No Champions","ReplaceableTextures\\CommandButtons\\BTNScrollUber.blp")
-call CreateQuestBJ(2,"Волны 4–8","Бонусы к здоровью и среднему урону обычной атаки крипов в режиме 2×2. За основу взяты характеристики до усиления.|n|n4. Quilbeast    +25% HP, +10% урона|n5. Hawk    +35% HP, +15% урона|n6. Rock Golem    +40% HP, +18% урона|n7. Satyr    +45% HP, +20% урона|n8. Acolyte    +50% HP, +22% урона|n|nНа четвёртой волне прикройте стрелков бойцами с тяжёлой бронёй. Магическая атака особенно эффективна против Quilbeast. Бонусы чемпионов считаются отдельно.","ReplaceableTextures\\CommandButtons\\BTNScrollUber.blp")
-call CreateQuestBJ(2,"Credits","ExTD v0.5
+call CreateQuestBJ(2,"Выход волн","На каждой линии крипы выходят по одному каждые 0,18 с. Дополнительного усиления здоровья и урона за формат 2×2 нет.|n|nНа четвёртой волне выходят 140 Quilbeast по 200 HP. Последний появится через 25,2 с после запуска таймера выхода.|n|nПри вызове чемпиона его отдельные бонусы сохраняются.","ReplaceableTextures\\CommandButtons\\BTNScrollUber.blp")
+call CreateQuestBJ(2,"Credits","ExTD v0.6
 Based on Legion TD x20 |cffe2222cNextGen|r
 Edited by Excellent, Ozgame Team, G0mez, HappyGhoul, SPK-S, Уборщик, DrTema, SLAVA_DROM
 ---------------","ReplaceableTextures\\CommandButtons\\BTNHydralisk.blp")
@@ -10050,7 +10013,7 @@ local group dr_6
 local integer I_1=0
 local integer group_units_count=0
 set waveSpawning=true
-call TimerStart(OG,0.14,true,ref_function_NYE) // скорость спавн крип
+call TimerStart(OG,0.18,true,ref_function_NYE) // скорость спавн крип
 //tyteba
 set WAVE_KICK_VALUE[11] = 5000
 set WAVE_KICK_VALUE[12] = 5800
@@ -15123,44 +15086,6 @@ set u_1=null
 set tt=null
 return false
 endfunction
-// Scale only natural spawns. Spread fractional attack points evenly on both sides.
-function DuoScaleWave takes unit creep,integer wave,integer ordinal returns nothing
-local integer tier=(wave-1)/5
-local integer duoLifePercent
-local integer duoDamagePercent
-local integer base=GetUnitBaseDamage(creep)
-local integer bonus
-local integer delta
-local real hp=GetUnitState(creep,UNIT_STATE_MAX_LIFE)
-if tier>6 then
-set tier=6
-endif
-if wave==4 then
-set duoLifePercent=125
-set duoDamagePercent=10
-elseif wave==5 then
-set duoLifePercent=135
-set duoDamagePercent=15
-elseif wave==6 then
-set duoLifePercent=140
-set duoDamagePercent=18
-elseif wave==7 then
-set duoLifePercent=145
-set duoDamagePercent=20
-elseif wave==8 then
-set duoLifePercent=150
-set duoDamagePercent=22
-else
-set duoLifePercent=150+5*tier
-set duoDamagePercent=20+5*tier
-endif
-set hp=hp*I2R(duoLifePercent)/100.
-call SetUnitMaxLife(creep,hp)
-call SetUnitState(creep,UNIT_STATE_LIFE,hp)
-set bonus=(2*base+DuoDiceTwice[wave])*duoDamagePercent
-set delta=((ordinal+1)*bonus+100)/200-(ordinal*bonus+100)/200
-call SetUnitBaseDamage(creep,base+delta)
-endfunction
 function NBE takes rect r,integer id_1,integer NCE returns nothing
 local integer h=GetHandleId(r)
 local real NDE=LoadReal(HY,h,0)
@@ -15198,7 +15123,6 @@ endif
 set x_1=GetRandomReal(NDE,NHE)
 set y_1=GetRandomReal(NGE,NJE)
 set u_1=CreateUnit(p_1,id_1,x_1,y_1,90.)
-call DuoScaleWave(u_1,Now_Level,2*XG+ModuloInteger((NCE-1)/2,2))
 call SetUnitUserData(u_1,NCE)
 // Сброс кандидата в начале волны
 if XG==0 then
@@ -21292,10 +21216,6 @@ local real y_1=GetUnitY(GetDyingUnit())
 set EE=GetUnitUserData(GetDyingUnit())
 set bj_lastCreatedUnit=CreateUnit(GetOwningPlayer(GetDyingUnit()),$48303855,x_1,y_1,bj_UNIT_FACING)
 set PE=bj_lastCreatedUnit
-// Final wave respawns are new units, so scale them once as well.
-if Now_Level==35 and (GetOwningPlayer(PE)==Player(10) or GetOwningPlayer(PE)==Player(11) or GetOwningPlayer(PE)==Player(14) or GetOwningPlayer(PE)==Player(15)) then
-call DuoScaleWave(PE,35,0)
-endif
 call GroupAddUnit(ZE,PE)
 call GroupAddUnit(RG[EE],PE)
 call SetUnitUserData(PE,EE)
@@ -32602,7 +32522,7 @@ call SetPlayerAllianceStateAllyBJ(Player(9),Player(6),true)
 call SetPlayerAllianceStateAllyBJ(Player(9),Player(7),true)
 endfunction
 function config takes nothing returns nothing
-call SetMapName("ExTD v0.5")
+call SetMapName("ExTD v0.6")
 call SetMapDescription("Build your warriors to defend your King vs a horde of menacing enemies.
 Edited by Excellent, OZGame Team, G0mez, HappyGhoul, SPK-S, Zemphyrrian420, DrTema, SLAVA_DROM
 Luna")

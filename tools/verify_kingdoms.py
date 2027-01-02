@@ -1,5 +1,5 @@
 """Check both release histories, including the shared LAN additions."""
-from winter_checks import ICONS, SHEETS, terrain, normalize_wave, check_units
+from winter_checks import ICONS, SHEETS, rows, terrain, normalize_wave, check_units
 import json
 import re
 import struct
@@ -137,7 +137,7 @@ def verify_waves(path, previous):
         'ETX','J5E','NYE','N_E','RYE','RZE','VKX'}
     assert 'boolean waveSpawning=false' in stripped
     assert 'if EastHasActivePlayer() then' in after['NYE']
-    source = (root/'source/scripts/war3map.j').read_bytes().decode()
+    source = unpack(root/'ExTD v0.5.w3x')[JASS].decode()
     assert re.search(pattern, script)[0].splitlines() == re.search(pattern, source)[0].splitlines()
     # Current catalogs now describe the LAN releases, not these two archives.
     assert sha256(path.read_bytes()).hexdigest() == WAVE_SHA[path.stem]
@@ -207,7 +207,67 @@ def check_party(path, previous):
     print(path.name, len(new), 'members, voices and baseline verified against', previous.name)
 
 
+WAVE_BASE = {'ExTD v0.6': 'ExTD v0.5', 'ExTD Next v0.7': 'ExTD Next v0.6'}
+VOICE_SHA = {
+    'ExTD v0.5': '811b0a15ab7520cf6f415716b1158ad17ed823e2a8a4cfb8eab534798ca27955',
+    'ExTD Next v0.6': '7a4cad8aa9dc857f9d988eb2b5854d37059d512cca318dc11741a68f6086b8f2',
+}
+
+
+def check_base_waves(path):
+    previous = root/(WAVE_BASE[path.stem]+'.w3x')
+    assert sha256(previous.read_bytes()).hexdigest() == VOICE_SHA[previous.stem]
+    old, new = unpack(previous), unpack(path)
+    assert old.keys() == new.keys() and path.stat().st_size <= 8*1024*1024
+    assert {k for k in old if old[k]!=new[k]} == {JASS, 'war3map.w3i'}
+    for before, after in [(previous.read_bytes()[:512], path.read_bytes()[:512]),
+                          (old['war3map.w3i'], new['war3map.w3i'])]:
+        assert after == before.replace(previous.stem.encode(),path.stem.encode())
+    script = new[JASS].decode()
+    assert f'call SetMapName("{path.stem}")' in script
+    assert 'DuoScaleWave' not in script and 'DuoDiceTwice' not in script
+    # Compare the complete script outside the retired scaling, timer and F9 entry.
+    expected = old[JASS].decode().replace(previous.stem, path.stem)
+    expected = re.sub(r'(?m)^integer array DuoDiceTwice\r?\n', '', expected)
+    expected = re.sub(r'(?m)^// Twice the average dice roll.*\n(?:set DuoDiceTwice.*\n){35}', '', expected)
+    expected = re.sub(r'(?ms)^// Scale only natural spawns[^\n]*\nfunction DuoScaleWave .*?^endfunction\r?\n', '', expected)
+    expected = re.sub(r'(?m)^call DuoScaleWave\(u_1,.*\n', '', expected)
+    expected = re.sub(r'(?m)^// Final wave respawns.*\nif Now_Level==35.*\ncall DuoScaleWave\(PE,35,0\)\r?\nendif\r?\n', '', expected)
+    expected = expected.replace('TimerStart(OG,0.14,true,','TimerStart(OG,0.18,true,')
+    tip = next(line for line in script.splitlines() if line.startswith('call CreateQuestBJ(2,"Выход волн"'))
+    assert '0,18 с' in tip and '140 Quilbeast по 200 HP' in tip and '25,2 с' in tip
+    assert script == re.sub(r'(?m)^call CreateQuestBJ\(2,"Волны 4–8"[^\r\n]*', lambda _:tip, expected)
+
+    base = root/'BASE.w3x'
+    assert sha256(base.read_bytes()).hexdigest() == '41ee26f59724195d3a6b032023afe18f7805e21d2317355a8d0b31ca033ded11'
+    archive(base)
+    try:
+        original = read(JASS).decode()
+        for key in ('war3mapMisc.txt','war3map.w3a'):
+            assert read(key)==new[key]
+        for sheet in SHEETS-{r'Units\unitui.slk'}:
+            before, after = rows(read(sheet)), rows(new[sheet])
+            ids = re.findall(r"(?m)^set WV\[EE\]=(\S+)", original)
+            assert len(ids)==35
+            for token in ids:
+                key = bytes.fromhex(token[1:]).decode() if token.startswith('$') else token.strip("'")
+                assert before[key]==after['HWgr' if key=='H05I' else key], (sheet,key)
+    finally:
+        close()
+    def wave_data(text):
+        return [s.split('//')[0].strip() for s in text.splitlines()
+                if s.startswith(('set WV[EE]=','set ZX=','set VO=','call TimerStart(OG,','call StartTimerBJ(ConstructionTimer,','set XO['))]
+    assert wave_data(normalize_wave(script)) == wave_data(original)
+    respawn = r'(?ms)^function Y9E takes .*?^endfunction'
+    assert re.search(respawn,script)[0].splitlines()==re.search(respawn,original)[0].splitlines()
+    print(path.name, len(new), 'members, 35 wave definitions and final respawn match BASE')
+
+
 def verify(path):
+    if path.stem in WAVE_BASE:
+        verify(root/(WAVE_BASE[path.stem]+'.w3x'))
+        check_base_waves(path)
+        return check_catalogs(path, path.stem.startswith('ExTD Next'))
     if path.stem in FIRST_PARTY:
         previous = root/(FIRST_PARTY[path.stem]+'.w3x')
         verify(previous)
@@ -216,8 +276,8 @@ def verify(path):
     if path.stem in PARTY_BASE:
         previous = root/(PARTY_BASE[path.stem]+'.w3x')
         verify(previous)
-        check_party(path, previous)
-        return check_catalogs(path, path.stem.startswith('ExTD Next'))
+        assert sha256(path.read_bytes()).hexdigest() == VOICE_SHA[path.stem]
+        return check_party(path, previous)
     if path.stem == 'ExTD v0.3':
         return verify_waves(path,root/'ExTD v0.2.w3x')
     if path.stem == 'ExTD Next v0.4':
@@ -259,5 +319,5 @@ def verify(path):
 
 
 if __name__ == '__main__':
-    for selected in sys.argv[1:] or [root/(name+'.w3x') for name in PARTY_BASE]:
+    for selected in sys.argv[1:] or [root/(name+'.w3x') for name in WAVE_BASE]:
         verify(Path(selected))
